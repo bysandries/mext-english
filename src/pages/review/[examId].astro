@@ -1,0 +1,95 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import QuestionBlock from '../../components/QuestionBlock.astro';
+import { getStaticExamPaths } from '../../lib/exams.js';
+
+export const getStaticPaths = getStaticExamPaths;
+
+const { exam, answerKey } = Astro.props;
+
+const TYPE_LABELS: Record<string, string> = {
+  'research':              'Research Students',
+  'college-of-technology': 'College of Technology',
+  'specialized-training':  'Specialized Training College',
+};
+
+const SECTION_NAMES: Record<string, string> = {
+  I:   'Vocabulary',
+  II:  'Grammar',
+  III: 'Error Detection',
+  IV:  'Cloze',
+  V_1: 'Reading I',
+  V_2: 'Reading II',
+};
+
+function optText(q: any, key: string) {
+  if (key === 'A') return q.optionA;
+  if (key === 'B') return q.optionB;
+  if (key === 'C') return q.optionC;
+  return q.optionD ?? '';
+}
+
+function fillClozePassage(passage: string, questions: any[], key: Record<string, string> | null) {
+  let out = passage;
+  for (const q of questions) {
+    const correct = key?.[q.id];
+    const fill = correct
+      ? `<strong class="text-emerald-300 underline underline-offset-4">${optText(q, correct)}</strong>`
+      : `<span class="text-slate-500">(${q.number})</span>`;
+    out = out.replace(new RegExp(`\\(\\s*${q.number}\\s*\\)`, 'g'), fill);
+  }
+  return out;
+}
+---
+
+<Layout title={`Review — ${exam.year}`} activeNav="practice">
+  <div class="mb-8 flex items-center justify-between flex-wrap gap-3">
+    <div>
+      <a href="/practice" class="text-slate-500 hover:text-slate-300 text-sm transition-colors">← All exams</a>
+      <h1 class="text-3xl font-extrabold mt-1">{exam.year} — Review</h1>
+      <p class="text-slate-400 text-sm">{TYPE_LABELS[exam.studentType] ?? exam.studentType}</p>
+    </div>
+    {!answerKey && (
+      <p class="text-amber-400 text-xs bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-1.5">
+        No answer key — correct answers not shown.
+      </p>
+    )}
+  </div>
+
+  <div class="space-y-14">
+    {exam.sections.map((section) => (
+      <section>
+        <h2 class="text-lg font-bold text-slate-200 mb-1 flex items-center gap-2">
+          <span class="text-slate-500 text-sm font-mono">Section {section.label}</span>
+          <span>{SECTION_NAMES[section.label] ?? section.type}</span>
+        </h2>
+
+        {/* Cloze: passage with answers filled in */}
+        {section.type === 'CLOZE' && section.passage && (
+          <div
+            class="bg-slate-800/40 rounded-xl p-5 leading-relaxed text-slate-200 mb-6 whitespace-pre-wrap"
+            set:html={fillClozePassage(section.passage, section.questions, answerKey)}
+          />
+        )}
+
+        {/* Reading: passage shown above questions */}
+        {section.type === 'READING' && section.passage && (
+          <div class="bg-slate-800/40 rounded-xl p-5 leading-relaxed text-slate-200 mb-6 whitespace-pre-wrap">
+            {section.passage}
+          </div>
+        )}
+
+        <div class="space-y-6">
+          {section.questions.map((q) => (
+            <QuestionBlock
+              question={q}
+              sectionType={section.type}
+              mode="review"
+              correctAnswer={answerKey?.[q.id] ?? null}
+            />
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</Layout>

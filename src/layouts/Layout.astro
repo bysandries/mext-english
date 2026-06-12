@@ -1,7 +1,7 @@
 ---
 interface Props {
   title: string;
-  activeNav?: 'dashboard' | 'mistakes';
+  activeNav?: 'dashboard' | 'concepts' | 'practice' | 'mistakes';
 }
 const { title, activeNav } = Astro.props;
 ---
@@ -10,21 +10,7 @@ const { title, activeNav } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title} · MEXT 2014 English Review</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              slate: {
-                950: '#020617',
-              }
-            }
-          }
-        }
-      }
-    </script>
+    <title>{title} · MEXT Undergraduate English Review</title>
     <style>
       body { background-color: #020617; color: #f1f5f9; }
       .progress-fill { transition: width 1s ease-out; }
@@ -55,6 +41,14 @@ const { title, activeNav } = Astro.props;
           <a href="/"
             class={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${activeNav === 'dashboard' ? 'bg-violet-500/20 text-violet-300' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}>
             Dashboard
+          </a>
+          <a href="/concepts"
+            class={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${activeNav === 'concepts' ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}>
+            Concepts
+          </a>
+          <a href="/practice"
+            class={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${activeNav === 'practice' ? 'bg-indigo-500/20 text-indigo-300' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}>
+            Practice
           </a>
           <a href="/mistakes"
             class={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${activeNav === 'mistakes' ? 'bg-rose-500/20 text-rose-300' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}>

@@ -1,0 +1,263 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import QuestionBlock from '../../components/QuestionBlock.astro';
+import { getStaticExamPaths } from '../../lib/exams.js';
+
+export const getStaticPaths = getStaticExamPaths;
+
+const { exam, answerKey } = Astro.props;
+
+const TYPE_LABELS: Record<string, string> = {
+  'research':              'Research Students',
+  'college-of-technology': 'College of Technology',
+  'specialized-training':  'Specialized Training College',
+};
+
+const SECTION_NAMES: Record<string, string> = {
+  I: 'Vocabulary', II: 'Grammar', III: 'Error Detection',
+  IV: 'Cloze', V_1: 'Reading I', V_2: 'Reading II',
+};
+
+function optText(q: any, k: string) {
+  return k==='A'?q.optionA:k==='B'?q.optionB:k==='C'?q.optionC:q.optionD??'';
+}
+
+function fillClozePassage(passage: string, questions: any[]) {
+  // In test mode: just show blank numbers, no answers
+  return passage; // blanks stay as (N) — JS will update as user picks
+}
+
+const totalQuestions = exam.sections.reduce((n, s) => n + s.questions.length, 0);
+const serializedExam      = JSON.stringify({ examId: exam.examId, year: exam.year, studentType: exam.studentType });
+const serializedAnswerKey = JSON.stringify(answerKey ?? {});
+const STORAGE_KEY = `mext_test_${exam.examId}`;
+---
+
+<Layout title={`Test — ${exam.year}`} activeNav="practice">
+  <!-- Sticky header with timer -->
+  <div class="sticky top-[57px] z-40 bg-slate-950/95 backdrop-blur border-b border-slate-800 py-3 mb-6">
+    <div class="flex items-center justify-between gap-4 flex-wrap">
+      <div>
+        <a href="/practice" class="text-slate-500 hover:text-slate-300 text-xs transition-colors">← All exams</a>
+        <p class="font-bold text-slate-100">{exam.year} — Test Mode</p>
+        <p class="text-xs text-slate-500">{TYPE_LABELS[exam.studentType] ?? exam.studentType}</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <p class="text-sm text-slate-400">
+          <span id="answered-count" class="text-slate-200 font-bold">0</span>
+          <span class="text-slate-600">/{totalQuestions}</span>
+        </p>
+        <div id="timer" class="text-lg font-mono tabular-nums text-slate-300">60:00</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section tabs -->
+  <div class="flex gap-2 overflow-x-auto pb-2 mb-6">
+    {exam.sections.map((s, i) => (
+      <button
+        class={`section-tab px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${i === 0 ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-slate-200'}`}
+        data-section-tab={s.label}
+      >
+        {s.label}
+      </button>
+    ))}
+  </div>
+
+  <!-- Sections -->
+  {exam.sections.map((section, i) => (
+    <div
+      class={`section-content space-y-6 ${i !== 0 ? 'hidden' : ''}`}
+      data-section-content={section.label}
+    >
+      <h2 class="text-base font-semibold text-slate-400">
+        Section {section.label} — {SECTION_NAMES[section.label] ?? section.type}
+      </h2>
+
+      {section.type === 'CLOZE' && section.passage && (
+        <div
+          id={`cloze-passage-${section.label}`}
+          class="bg-slate-800/40 rounded-xl p-5 leading-relaxed text-slate-200 whitespace-pre-wrap"
+        >
+          {section.passage}
+        </div>
+      )}
+      {section.type === 'READING' && section.passage && (
+        <div class="bg-slate-800/40 rounded-xl p-5 leading-relaxed text-slate-200 whitespace-pre-wrap">
+          {section.passage}
+        </div>
+      )}
+
+      {section.questions.map((q) => (
+        <QuestionBlock question={q} sectionType={section.type} mode="test" />
+      ))}
+
+      <!-- Section navigation -->
+      <div class="flex justify-between pt-4 border-t border-slate-800">
+        {i > 0
+          ? <button class="nav-btn px-4 py-2 rounded-lg border border-slate-700 text-slate-300 hover:border-slate-500 text-sm transition-colors" data-target={exam.sections[i-1].label}>← Previous</button>
+          : <span />
+        }
+        {i < exam.sections.length - 1
+          ? <button class="nav-btn px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition-colors" data-target={exam.sections[i+1].label}>Next →</button>
+          : <button id="submit-btn" class="px-6 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-colors">Submit Test</button>
+        }
+      </div>
+    </div>
+  ))}
+</Layout>
+
+<script is:inline define:vars={{ examJSON: serializedExam, answerKeyJSON: serializedAnswerKey, STORAGE_KEY, totalQuestions }}>
+  const examMeta   = JSON.parse(examJSON);
+  const answerKey  = JSON.parse(answerKeyJSON);
+  const userAnswers = {};
+  let seconds = 60 * 60;
+  let timerInterval;
+
+  // ── Restore state from localStorage ──────────────────────
+  const saved = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { return null; } })();
+  if (saved?.examId === examMeta.examId) {
+    seconds = saved.timeRemaining ?? seconds;
+    for (const [qId, opt] of Object.entries(saved.answers ?? {})) {
+      userAnswers[qId] = opt;
+      const btn = document.querySelector(`.question-block[data-question-id="${qId}"] [data-option="${opt}"]`);
+      if (btn) {
+        btn.classList.remove('border-slate-700','bg-slate-800/50');
+        btn.classList.add('border-indigo-500','bg-indigo-900/30','text-indigo-200');
+      }
+    }
+    updateProgress();
+  }
+
+  // ── Timer ─────────────────────────────────────────────────
+  function formatTime(s) {
+    const m = String(Math.floor(s / 60)).padStart(2,'0');
+    const sec = String(s % 60).padStart(2,'0');
+    return `${m}:${sec}`;
+  }
+
+  function tickTimer() {
+    seconds--;
+    const el = document.getElementById('timer');
+    el.textContent = formatTime(seconds);
+    if (seconds < 300) el.classList.add('text-red-400','animate-pulse');
+    saveState();
+    if (seconds <= 0) { clearInterval(timerInterval); submitTest(); }
+  }
+
+  document.getElementById('timer').textContent = formatTime(seconds);
+  timerInterval = setInterval(tickTimer, 1000);
+
+  // ── State persistence ─────────────────────────────────────
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      examId: examMeta.examId,
+      answers: userAnswers,
+      timeRemaining: seconds,
+    }));
+  }
+
+  function updateProgress() {
+    document.getElementById('answered-count').textContent = Object.keys(userAnswers).length;
+  }
+
+  // ── Section navigation ────────────────────────────────────
+  function showSection(label) {
+    document.querySelectorAll('[data-section-content]').forEach(el => {
+      el.classList.toggle('hidden', el.dataset.sectionContent !== label);
+    });
+    document.querySelectorAll('[data-section-tab]').forEach(tab => {
+      const active = tab.dataset.sectionTab === label;
+      tab.classList.toggle('bg-indigo-600', active);
+      tab.classList.toggle('text-white', active);
+      tab.classList.toggle('bg-slate-800', !active);
+      tab.classList.toggle('text-slate-400', !active);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.querySelectorAll('[data-section-tab]').forEach(tab => {
+    tab.addEventListener('click', () => showSection(tab.dataset.sectionTab));
+  });
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => showSection(btn.dataset.target));
+  });
+
+  // ── Answer selection (no feedback in test mode) ───────────
+  document.querySelectorAll('.question-block').forEach(block => {
+    const qId = block.dataset.questionId;
+
+    block.querySelectorAll('.option-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        if (this.disabled) return;
+        const isNew = !userAnswers[qId];
+        userAnswers[qId] = this.dataset.option;
+
+        // Deselect all, select this one
+        block.querySelectorAll('.option-btn').forEach(b => {
+          b.classList.remove('border-indigo-500','bg-indigo-900/30','text-indigo-200');
+          b.classList.add('border-slate-700','bg-slate-800/50');
+        });
+        this.classList.remove('border-slate-700','bg-slate-800/50');
+        this.classList.add('border-indigo-500','bg-indigo-900/30','text-indigo-200');
+
+        if (isNew) updateProgress();
+        saveState();
+      });
+    });
+  });
+
+  // ── Submit ────────────────────────────────────────────────
+  function submitTest() {
+    clearInterval(timerInterval);
+
+    // Score the answers
+    const bySection = {};
+    let totalCorrect = 0;
+    const answers = [];
+
+    document.querySelectorAll('.question-block').forEach(block => {
+      const qId = block.dataset.questionId;
+      const sLabel = qId.includes('_') ? qId.slice(0, qId.lastIndexOf('_')) : qId.slice(0,-1).replace(/\d+$/,'');
+
+      // Derive section label from question id: e.g. "V_1_3" → label is "V_1"
+      // Pattern: label is everything except the last _number segment
+      const parts = qId.split('_');
+      const sectionLabel = parts.length > 2
+        ? parts.slice(0,-1).join('_')          // V_1_3 → V_1
+        : parts[0];                             // I_5   → I
+
+      if (!bySection[sectionLabel]) bySection[sectionLabel] = { total: 0, correct: 0 };
+      bySection[sectionLabel].total++;
+
+      const selected = userAnswers[qId] || '';
+      const correct  = answerKey[qId]   || null;
+      const isCorrect = !!correct && selected === correct;
+      if (isCorrect) { bySection[sectionLabel].correct++; totalCorrect++; }
+
+      answers.push({ questionId: qId, sectionLabel, selected, correct, isCorrect });
+    });
+
+    const score = totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
+
+    // Store result + clear test state
+    localStorage.setItem('mext_last_result', JSON.stringify({
+      examId:      examMeta.examId,
+      year:        examMeta.year,
+      studentType: examMeta.studentType,
+      score,
+      bySection,
+      answers,
+    }));
+    localStorage.removeItem(STORAGE_KEY);
+
+    const base = (window.__astro_base ?? '').replace(/\/$/, '');
+    window.location.href = `${base}/results`;
+  }
+
+  document.getElementById('submit-btn')?.addEventListener('click', () => {
+    const unanswered = totalQuestions - Object.keys(userAnswers).length;
+    if (unanswered > 0 && !confirm(`You have ${unanswered} unanswered question${unanswered > 1 ? 's' : ''}. Submit anyway?`)) return;
+    submitTest();
+  });
+</script>

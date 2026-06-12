@@ -1,0 +1,103 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Test Results" activeNav="practice">
+  <!-- Loading / error state -->
+  <div id="loading" class="text-slate-400 animate-pulse">Loading results…</div>
+  <div id="error" class="hidden text-red-400"></div>
+
+  <!-- Results content (rendered by JS) -->
+  <div id="results" class="hidden max-w-lg mx-auto space-y-8"></div>
+</Layout>
+
+<script is:inline>
+  const SECTION_NAMES = {
+    I:'Section I — Vocabulary', II:'Section II — Grammar',
+    III:'Section III — Error Detection', IV:'Section IV — Cloze',
+    V_1:'Section V Part I — Reading', V_2:'Section V Part II — Reading',
+  };
+  const TYPE_LABELS = {
+    'research':'Research Students',
+    'college-of-technology':'College of Technology',
+    'specialized-training':'Specialized Training College',
+  };
+
+  function grade(pct) {
+    if (pct >= 90) return { label:'Excellent', cls:'text-emerald-400' };
+    if (pct >= 70) return { label:'Good',      cls:'text-indigo-400' };
+    if (pct >= 50) return { label:'Fair',       cls:'text-amber-400' };
+    return            { label:'Needs Work',  cls:'text-red-400' };
+  }
+
+  function renderResults(result) {
+    const container = document.getElementById('results');
+    const hasKey = result.answers.some(a => a.correct !== null);
+
+    let html = `
+      <div class="text-center space-y-1 mb-2">
+        <p class="text-slate-400 text-sm">${result.year} · ${TYPE_LABELS[result.studentType] ?? result.studentType}</p>
+        <h1 class="text-2xl font-bold">Your Results</h1>
+      </div>`;
+
+    if (hasKey) {
+      const { label, cls } = grade(result.score);
+      html += `
+        <div class="text-center space-y-1">
+          <p class="text-6xl font-bold tabular-nums">${result.score}%</p>
+          <p class="text-xl font-semibold ${cls}">${label}</p>
+        </div>`;
+    } else {
+      html += `
+        <div class="text-center bg-slate-800/40 rounded-xl p-6 space-y-2">
+          <p class="text-slate-300 font-semibold">Test submitted</p>
+          <p class="text-slate-500 text-sm">No answer key for this exam — score unavailable.</p>
+        </div>`;
+    }
+
+    // By section
+    html += `<div class="space-y-3">`;
+    for (const [label, { total, correct }] of Object.entries(result.bySection)) {
+      const pct = total ? Math.round((correct / total) * 100) : 0;
+      html += `
+        <div class="space-y-1">
+          <div class="flex justify-between text-sm">
+            <span class="text-slate-300">${SECTION_NAMES[label] ?? `Section ${label}`}</span>
+            <span class="tabular-nums text-slate-400">${hasKey ? `${correct}/${total}` : `${total} answered`}</span>
+          </div>
+          ${hasKey ? `<div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-indigo-500 transition-all duration-700" style="width:${pct}%"></div></div>` : ''}
+        </div>`;
+    }
+    html += `</div>`;
+
+    // Action buttons
+    const base = (window.__astro_base ?? '').replace(/\/$/, '');
+    html += `
+      <div class="flex gap-3 pt-2">
+        <a href="${base}/test/${result.examId}"
+           class="flex-1 text-center bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2 rounded-lg transition-colors text-sm">
+          Try Again
+        </a>
+        <a href="${base}/practice"
+           class="flex-1 text-center border border-slate-600 hover:border-slate-400 text-slate-300 font-medium py-2 rounded-lg transition-colors text-sm">
+          All Exams
+        </a>
+      </div>`;
+
+    container.innerHTML = html;
+    document.getElementById('loading').classList.add('hidden');
+    container.classList.remove('hidden');
+  }
+
+  // ── Load results from localStorage ───────────────────────
+  try {
+    const raw = localStorage.getItem('mext_last_result');
+    if (!raw) throw new Error('No results found. Complete a practice test first.');
+    renderResults(JSON.parse(raw));
+  } catch (err) {
+    document.getElementById('loading').classList.add('hidden');
+    const errEl = document.getElementById('error');
+    errEl.textContent = err.message;
+    errEl.classList.remove('hidden');
+  }
+</script>

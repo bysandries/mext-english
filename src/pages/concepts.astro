@@ -1,0 +1,925 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const topics = [
+  { id: 'vocabulary',    label: 'Vocabulary',    color: 'violet' },
+  { id: 'grammar',       label: 'Grammar',       color: 'sky'    },
+  { id: 'errors',        label: 'Error ID',      color: 'rose'   },
+  { id: 'reading',       label: 'Reading',       color: 'amber'  },
+];
+
+const colorMap: Record<string, { pill: string; bar: string; border: string; heading: string; dot: string }> = {
+  violet: { pill: 'bg-violet-500/20 text-violet-300', bar: 'bg-violet-500', border: 'border-violet-500/30', heading: 'text-violet-400', dot: 'bg-violet-400' },
+  sky:    { pill: 'bg-sky-500/20 text-sky-300',       bar: 'bg-sky-500',    border: 'border-sky-500/30',    heading: 'text-sky-400',    dot: 'bg-sky-400'    },
+  rose:   { pill: 'bg-rose-500/20 text-rose-300',     bar: 'bg-rose-500',   border: 'border-rose-500/30',   heading: 'text-rose-400',   dot: 'bg-rose-400'   },
+  amber:  { pill: 'bg-amber-500/20 text-amber-300',   bar: 'bg-amber-500',  border: 'border-amber-500/30',  heading: 'text-amber-400',  dot: 'bg-amber-400'  },
+  emerald:{ pill: 'bg-emerald-500/20 text-emerald-300', bar: 'bg-emerald-500', border: 'border-emerald-500/30', heading: 'text-emerald-400', dot: 'bg-emerald-400' },
+  indigo: { pill: 'bg-indigo-500/20 text-indigo-300', bar: 'bg-indigo-500', border: 'border-indigo-500/30', heading: 'text-indigo-400', dot: 'bg-indigo-400' },
+  pink:   { pill: 'bg-pink-500/20 text-pink-300',     bar: 'bg-pink-500',   border: 'border-pink-500/30',   heading: 'text-pink-400',   dot: 'bg-pink-400'   },
+};
+---
+
+<Layout title="Exam Concepts" activeNav="concepts">
+
+  <!-- Hero -->
+  <section class="mb-10">
+    <p class="text-slate-500 text-sm font-medium tracking-widest uppercase mb-2">Reference Guide</p>
+    <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight mb-3">Exam Concepts</h1>
+    <p class="text-slate-400 text-sm max-w-2xl leading-relaxed">
+      Core topics tested on every MEXT English exam. Each section covers the pattern, examples,
+      and the memory hook that makes it stick. Use this alongside the
+      <a href="/practice" class="text-sky-400 hover:text-sky-300 underline underline-offset-2 transition-colors">practice exams</a>.
+    </p>
+    <!-- Quick-jump nav -->
+    <div class="flex flex-wrap gap-2 mt-5">
+      {topics.map(t => (
+        <a href={`#${t.id}`}
+          class={`badge ${colorMap[t.color].pill} cursor-pointer hover:opacity-80 transition-opacity`}>
+          {t.label}
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 1 — VOCABULARY & IDIOMATIC USAGE
+  ════════════════════════════════════════════════════════ -->
+  <section id="vocabulary" class="mb-16 scroll-mt-20">
+    <h2 class="text-xl font-bold text-slate-200 mb-6 flex items-center gap-2">
+      <span class="w-1 h-5 rounded-full bg-violet-500 inline-block"></span>
+      Vocabulary &amp; Idiomatic Usage
+    </h2>
+
+    <!-- 1A: Phrasal verbs -->
+    <div class={`bg-slate-900 border ${colorMap.violet.border} rounded-xl p-6 mb-4`}>
+      <div class="flex items-center gap-3 mb-4">
+        <span class={`badge ${colorMap.violet.pill}`}>Phrasal Verbs &amp; Collocations</span>
+      </div>
+      <p class="text-slate-300 text-sm leading-relaxed mb-5">
+        A phrasal verb's meaning is rarely the sum of its parts — the particle (up, down, out, off…) shifts
+        the whole meaning. In MEXT exams, distractor options often use the literal verb with a plausible
+        alternative particle. Learn them as fixed chunks, not word-by-word.
+      </p>
+
+      <div class="grid sm:grid-cols-2 gap-3 mb-5">
+        {[
+          { phrase: 'come down with',  meaning: 'catch an illness',              ex: 'She came down with the flu.' },
+          { phrase: 'catch up with',   meaning: 'reach the same level/position', ex: 'He finally caught up with the rest.' },
+          { phrase: 'put up with',     meaning: 'tolerate',                      ex: 'I can\'t put up with this noise.' },
+          { phrase: 'look into',       meaning: 'investigate',                   ex: 'Police are looking into the case.' },
+          { phrase: 'bring about',     meaning: 'cause to happen',               ex: 'The law brought about major changes.' },
+          { phrase: 'run out of',      meaning: 'exhaust the supply of',         ex: 'We\'ve run out of time.' },
+          { phrase: 'take after',      meaning: 'resemble (parent/relative)',    ex: 'She really takes after her mother.' },
+          { phrase: 'give up',         meaning: 'stop trying; abandon',          ex: 'Don\'t give up — keep practising.' },
+          { phrase: 'turn down',       meaning: 'refuse; lower volume',          ex: 'He turned down the job offer.' },
+          { phrase: 'get over',        meaning: 'recover from',                  ex: 'She got over her disappointment quickly.' },
+          { phrase: 'account for',     meaning: 'explain; make up a portion',    ex: 'How do you account for the difference?' },
+          { phrase: 'call off',        meaning: 'cancel',                        ex: 'The match was called off due to rain.' },
+        ].map(({ phrase, meaning, ex }) => (
+          <div class="bg-slate-800/50 rounded-lg p-3">
+            <code class="text-violet-300 font-mono text-sm font-bold">{phrase}</code>
+            <p class="text-slate-300 text-xs mt-1">{meaning}</p>
+            <p class="text-slate-500 text-xs mt-0.5 italic">"{ex}"</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="flex items-start gap-3 bg-slate-800/50 rounded-lg p-3">
+        <span class="text-yellow-400 flex-shrink-0 mt-0.5">◆</span>
+        <p class="text-slate-300 text-sm">
+          <strong class="text-yellow-300">Memory hook:</strong>
+          Group phrasal verbs by the particle: all "up" verbs often imply completion or increase
+          (use up, save up, build up); all "out" verbs often imply exhaustion or emergence (run out, find out, break out).
+        </p>
+      </div>
+    </div>
+
+    <!-- 1B: Synonym selection -->
+    <div class={`bg-slate-900 border ${colorMap.violet.border} rounded-xl p-6 mb-4`}>
+      <div class="flex items-center gap-3 mb-4">
+        <span class={`badge ${colorMap.violet.pill}`}>Contextual Synonym Selection</span>
+      </div>
+      <p class="text-slate-300 text-sm leading-relaxed mb-4">
+        Synonyms are rarely interchangeable. Two words may share a core meaning but differ in
+        <strong class="text-slate-200">register</strong> (formal vs. informal),
+        <strong class="text-slate-200">collocation</strong> (what other words they pair with), or
+        <strong class="text-slate-200">intensity</strong>. The MEXT exam tests all three.
+      </p>
+
+      <div class="space-y-4 mb-5">
+        {[
+          {
+            concept: 'Strong vs Powerful vs Intense',
+            rule: '"Strong" + coffee/wind/smell. "Powerful" + engine/argument. "Intense" + heat/emotion. These cannot be swapped.',
+            pairs: [
+              { good: 'strong coffee ✓',   bad: 'powerful coffee ✗' },
+              { good: 'heavy rain ✓',      bad: 'strong rain ✗' },
+              { good: 'make a decision ✓', bad: 'do a decision ✗' },
+            ],
+          },
+          {
+            concept: 'Intensity gradients',
+            rule: 'Some synonyms form a scale. Choose based on context strength: content < pleased < delighted < ecstatic. Picking the wrong intensity is a common error in MEXT reading options.',
+            pairs: [
+              { good: 'content (mildly satisfied) ✓', bad: 'ecstatic (extreme joy) — wrong intensity' },
+              { good: 'furious (very angry) ✓',        bad: 'annoyed (mildly angry) — understates' },
+            ],
+          },
+        ].map(({ concept, rule, pairs }) => (
+          <div class="bg-slate-800/40 rounded-lg p-4">
+            <p class="text-slate-200 font-semibold text-sm mb-2">{concept}</p>
+            <p class="text-slate-400 text-xs leading-relaxed mb-3">{rule}</p>
+            <div class="space-y-1">
+              {pairs.map(({ good, bad }) => (
+                <div class="flex flex-wrap gap-3 text-xs font-mono">
+                  <span class="text-emerald-400">{good}</span>
+                  <span class="text-slate-600">·</span>
+                  <span class="text-rose-400">{bad}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="flex items-start gap-3 bg-slate-800/50 rounded-lg p-3">
+        <span class="text-yellow-400 flex-shrink-0 mt-0.5">◆</span>
+        <p class="text-slate-300 text-sm">
+          <strong class="text-yellow-300">Memory hook:</strong>
+          When two options seem equally correct, ask: <em>"What comes right before/after it in the sentence?"</em>
+          Collocational fit eliminates wrong choices faster than meaning alone.
+        </p>
+      </div>
+    </div>
+
+    <!-- 1C: Word forms -->
+    <div class={`bg-slate-900 border ${colorMap.violet.border} rounded-xl p-6`}>
+      <div class="flex items-center gap-3 mb-4">
+        <span class={`badge ${colorMap.violet.pill}`}>Prefixes, Suffixes &amp; Word Forms</span>
+      </div>
+      <p class="text-slate-300 text-sm leading-relaxed mb-5">
+        MEXT questions frequently require converting between noun / adjective / adverb / verb forms.
+        The suffix tells you the word class; the prefix changes meaning.
+      </p>
+
+      <div class="grid sm:grid-cols-2 gap-4 mb-5">
+        <div>
+          <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Common Suffixes</p>
+          <table class="w-full text-xs">
+            <thead><tr class="text-left border-b border-slate-800"><th class="pb-1.5 text-slate-500 pr-4">Suffix</th><th class="pb-1.5 text-slate-500 pr-4">Class</th><th class="pb-1.5 text-slate-500">Example</th></tr></thead>
+            <tbody class="divide-y divide-slate-800/60">
+              {[
+                ['-tion / -sion', 'noun',      'decide → decision'],
+                ['-ness / -ity',  'noun',      'happy → happiness'],
+                ['-ment',         'noun',      'develop → development'],
+                ['-ous / -ful',   'adjective', 'fame → famous'],
+                ['-less',         'adjective', 'care → careless'],
+                ['-ic / -al',     'adjective', 'economy → economic'],
+                ['-ly',           'adverb',    'quick → quickly'],
+                ['-ize / -ify',   'verb',      'modern → modernize'],
+              ].map(([suffix, cls, ex]) => (
+                <tr>
+                  <td class="py-1.5 pr-4 font-mono text-violet-300">{suffix}</td>
+                  <td class="py-1.5 pr-4 text-slate-500">{cls}</td>
+                  <td class="py-1.5 text-slate-300">{ex}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Common Prefixes</p>
+          <table class="w-full text-xs">
+            <thead><tr class="text-left border-b border-slate-800"><th class="pb-1.5 text-slate-500 pr-4">Prefix</th><th class="pb-1.5 text-slate-500">Meaning &amp; Example</th></tr></thead>
+            <tbody class="divide-y divide-slate-800/60">
+              {[
+                ['un-',    'not — unhappy, unclear'],
+                ['dis-',   'not/reverse — disagree, disconnect'],
+                ['mis-',   'wrongly — misunderstand, misspell'],
+                ['re-',    'again — rewrite, reconsider'],
+                ['over-',  'too much — overestimate, overwhelm'],
+                ['under-', 'too little — underestimate, underpay'],
+                ['pre-',   'before — preview, prerequisite'],
+                ['post-',  'after — postpone, postgraduate'],
+              ].map(([prefix, meaning]) => (
+                <tr>
+                  <td class="py-1.5 pr-4 font-mono text-violet-300">{prefix}</td>
+                  <td class="py-1.5 text-slate-300">{meaning}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Irregular Transformations (high-frequency)</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+        {[
+          ['easy', 'ease'],
+          ['strong', 'strength'],
+          ['wide', 'width'],
+          ['long', 'length'],
+          ['deep', 'depth'],
+          ['high', 'height'],
+          ['warm', 'warmth'],
+          ['grow', 'growth'],
+        ].map(([adj, noun]) => (
+          <div class="bg-slate-800/50 rounded-lg p-2 text-center">
+            <p class="text-rose-300 font-mono text-xs">{adj}</p>
+            <p class="text-slate-600 text-xs">→</p>
+            <p class="text-emerald-300 font-mono text-xs">{noun}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="flex items-start gap-3 bg-slate-800/50 rounded-lg p-3">
+        <span class="text-yellow-400 flex-shrink-0 mt-0.5">◆</span>
+        <p class="text-slate-300 text-sm">
+          <strong class="text-yellow-300">Memory hook:</strong>
+          After a preposition, you always need a <em>noun</em>.
+          After a linking verb (be, seem, become), you need an <em>adjective</em>.
+          After a verb or adjective, you need an <em>adverb</em> (-ly).
+          Ask: "what grammatical slot am I filling?"
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 2 — GRAMMAR & SYNTAX
+  ════════════════════════════════════════════════════════ -->
+  <section id="grammar" class="mb-16 scroll-mt-20">
+    <h2 class="text-xl font-bold text-slate-200 mb-6 flex items-center gap-2">
+      <span class="w-1 h-5 rounded-full bg-sky-500 inline-block"></span>
+      Grammar &amp; Syntax
+    </h2>
+
+    <!-- 2A: Conditionals -->
+    <div class={`bg-slate-900 border ${colorMap.sky.border} rounded-xl p-6 mb-4`}>
+      <div class="flex items-center gap-3 mb-4">
+        <span class={`badge ${colorMap.sky.pill}`}>Conditional Structures &amp; Inversions</span>
+      </div>
+      <div class="overflow-x-auto mb-5">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left border-b border-slate-800">
+              <th class="text-slate-500 font-semibold pb-2 pr-6">Type</th>
+              <th class="text-slate-500 font-semibold pb-2 pr-6">Structure</th>
+              <th class="text-slate-500 font-semibold pb-2 pr-6">Use</th>
+              <th class="text-slate-500 font-semibold pb-2">Example</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/60">
+            {[
+              ['Zero',  'If + present, present',                    'Facts / universal truths',  'If you heat water to 100°C, it boils.'],
+              ['First', 'If + present, will + inf',                 'Real / likely future',      'If it rains, we will cancel the trip.'],
+              ['Second','If + past simple, would + inf',            'Hypothetical / unlikely',   'If I had more time, I would study harder.'],
+              ['Third', 'If + past perfect, would have + past p.',  'Counterfactual past',       'If he had studied, he would have passed.'],
+              ['Mixed', 'If + past perfect, would + inf',           'Past cause → present effect','If I had taken notes, I would know the answer now.'],
+            ].map(([type, structure, use, example]) => (
+              <tr>
+                <td class="py-2.5 pr-6 text-sky-300 font-semibold text-xs">{type}</td>
+                <td class="py-2.5 pr-6 font-mono text-xs text-slate-300">{structure}</td>
+                <td class="py-2.5 pr-6 text-slate-500 text-xs">{use}</td>
+                <td class="py-2.5 text-slate-400 text-xs italic">{example}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-3">Formal Inversions (tested in MEXT)</p>
+      <div class="space-y-2 mb-5">
+        {[
+          { normal: 'If it should rain tomorrow,',       inverted: 'Should it rain tomorrow,',          use: 'Formal type 1 — unlikely event' },
+          { normal: 'If it had not been for your help,', inverted: 'Had it not been for your help,',    use: 'Formal type 3 — past counterfactual' },
+          { normal: 'If I were to accept the offer,',    inverted: 'Were I to accept the offer,',       use: 'Formal type 2 — very hypothetical' },
+          { normal: 'If he had known earlier,',          inverted: 'Had he known earlier,',             use: 'Formal type 3 — common in writing' },
+        ].map(({ normal, inverted, use }) => (
+          <div class="bg-slate-800/40 rounded-lg p-3 grid sm:grid-cols-3 gap-2 text-xs">
+            <span class="text-slate-500 italic">{normal}</span>
+            <span class="text-sky-300 font-semibold">{inverted}</span>
+            <span class="text-slate-600">{use}</span>
+          </div>
+        ))}
+      </div>
+
+      <div class="flex items-start gap-3 bg-slate-800/50 rounded-lg p-3">
+        <span class="text-yellow-400 flex-shrink-0 mt-0.5">◆</span>
+        <p class="text-slate-300 text-sm">
+          <strong class="text-yellow-300">Memory hook:</strong>
+          Inversion moves the auxiliary to the front and drops "if".
+          <em>If + had → Had</em> · <em>If + should → Should</em> · <em>If + were → Were</em>.
+          The rest of the clause stays the same.
+        </p>
+      </div>
+    </div>
+
+    <!-- 2B: Relative clauses -->
+    <div class={`bg-slate-900 border ${colorMap.sky.border} rounded-xl p-6 mb-4`}>
+      <div class="flex items-center gap-3 mb-4">
+        <span class={`badge ${colorMap.sky.pill}`}>Relative Pronouns &amp; Clauses</span>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4 mb-5">
+        <div>
+          <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Pronoun selection</p>
+          <table class="w-full text-xs">
+            <tbody class="divide-y divide-slate-800/60">
+              {[
+                ['who / whom', 'People — who (subject), whom (object)'],
+                ['which',      'Things, animals, entire clauses'],
+                ['that',       'People or things — defining clauses only'],
+                ['whose',      'Possession (people or things)'],
+                ['where',      'Places'],
+                ['when',       'Times'],
+                ['why',        'Reasons (after "the reason")'],
+              ].map(([pron, use]) => (
+                <tr>
+                  <td class="py-1.5 pr-3 font-mono text-sky-300 text-xs">{pron}</td>
+                  <td class="py-1.5 text-slate-300 text-xs">{use}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Defining vs Non-defining</p>
+          <div class="space-y-3 text-xs">
+            <div class="bg-emerald-900/20 border border-emerald-500/20 rounded-lg p-3">
+              <p class="text-emerald-400 font-bold mb-1">Defining (no commas)</p>
+              <p class="text-slate-300 italic">"The student <strong class="text-emerald-300">who passed</strong> the exam received a scholarship."</p>
+              <p class="text-slate-500 mt-1">Identifies which student — removes ambiguity.</p>
+            </div>
+            <div class="bg-sky-900/20 border border-sky-500/20 rounded-lg p-3">
+              <p class="text-sky-400 font-bold mb-1">Non-defining (commas required)</p>
+              <p class="text-slate-300 italic">"Maria<strong class="text-sky-300">, who passed the exam,</strong> received a scholarship."</p>
+              <p class="text-slate-500 mt-1">Adds extra information — can be removed without changing core meaning. Never use "that".</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-2">Preposition + which (tested in MEXT Section III)</p>
+      <div class="space-y-2 mb-5">
+        {[
+          { wrong: 'the hotel which we arrived',      right: 'the hotel at which we arrived',     note: 'arrive at → keep "at"' },
+          { wrong: 'the topic which she focused',     right: 'the topic on which she focused',    note: 'focus on → keep "on"' },
+          { wrong: 'the method which we relied',      right: 'the method on which we relied',     note: 'rely on → keep "on"' },
+          { wrong: 'the year which the war ended',    right: 'the year in which the war ended',   note: 'in a year → keep "in"' },
+        ].map(({ wrong, right, note }) => (
+          <div class="bg-slate-800/40 rounded-lg p-3 flex flex-wrap gap-3 text-xs items-center">
+            <span class="text-rose-400 font-mono">{wrong} ✗</span>
+            <span class="text-slate-600">→</span>
+            <span class="text-emerald-400 font-mono">{right} ✓</span>
+            <span class="text-slate-600 italic">{note}</span>
+          </div>
+        ))}
+      </div>
+
+      <div class="flex items-start gap-3 bg-slate-800/50 rounded-lg p-3">
+        <span class="text-yellow-400 flex-shrink-0 mt-0.5">◆</span>
+        <p class="text-slate-300 text-sm">
+          <strong class="text-yellow-300">Memory hook:</strong>
+          Find the main verb in the relative clause and ask: <em>"What preposition does this verb require?"</em>
+          That preposition must appear before "which". It cannot disappear.
+        </p>
+      </div>
+    </div>
+
+    <!-- 2C: Tenses -->
+    <div class={`bg-slate-900 border ${colorMap.sky.border} rounded-xl p-6 mb-4`}>
+      <div class="flex items-center gap-3 mb-4">
+        <span class={`badge ${colorMap.sky.pill}`}>Verb Tenses, Aspect &amp; Voice</span>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4 mb-5">
+        <div>
+          <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">High-frequency tense contrasts</p>
+          <div class="space-y-3 text-xs">
+            {[
+              {
+                t1: 'Simple past',       s1: 'I finished the report.',
+                t2: 'Present perfect',   s2: 'I have finished the report.',
+                note: 'Past: action at a specific past time. Present perfect: action with present relevance.'
+              },
+              {
+                t1: 'Past simple',       s1: 'She arrived when I left.',
+                t2: 'Past perfect',      s2: 'She arrived when I had left.',
+                note: 'Past perfect shows the earlier of two past events.'
+              },
+              {
+                t1: 'Present simple',    s1: 'Water boils at 100°C.',
+                t2: 'Present continuous',s2: 'Water is boiling on the stove.',
+                note: 'Simple = permanent truth; continuous = temporary, in progress now.'
+              },
+            ].map(({ t1, s1, t2, s2, note }) => (
+              <div class="bg-slate-800/40 rounded-lg p-3">
+                <div class="grid grid-cols-2 gap-2 mb-2">
+                  <div>
+                    <p class="text-slate-500 text-xs mb-0.5">{t1}</p>
+                    <p class="text-slate-300 italic">"{s1}"</p>
+                  </div>
+                  <div>
+                    <p class="text-slate-500 text-xs mb-0.5">{t2}</p>
+                    <p class="text-slate-300 italic">"{s2}"</p>
+                  </div>
+                </div>
+                <p class="text-slate-500 text-xs border-t border-slate-700 pt-2">{note}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div>
+          <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Active vs Passive voice</p>
+          <div class="space-y-3 text-xs">
+            <div class="bg-slate-800/40 rounded-lg p-3">
+              <p class="text-slate-400 font-semibold mb-2">Pattern: be + past participle</p>
+              <div class="space-y-1.5">
+                {[
+                  ['Present', 'The book is written by...'],
+                  ['Past', 'The book was written by...'],
+                  ['Present perfect', 'The book has been written...'],
+                  ['Future', 'The book will be written...'],
+                  ['Infinitive', 'The book needs to be written.'],
+                ].map(([tense, ex]) => (
+                  <div class="flex gap-3">
+                    <span class="text-sky-400 w-28 shrink-0">{tense}</span>
+                    <span class="text-slate-300 italic">"{ex}"</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div class="bg-slate-800/40 rounded-lg p-3">
+              <p class="text-slate-400 font-semibold mb-2">When to use passive</p>
+              <ul class="space-y-1 text-slate-400">
+                <li>• Agent unknown: "The window was broken."</li>
+                <li>• Agent unimportant: "It was discovered in 1928."</li>
+                <li>• Formal / academic writing</li>
+                <li>• Focus is on the object, not the doer</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-start gap-3 bg-slate-800/50 rounded-lg p-3">
+        <span class="text-yellow-400 flex-shrink-0 mt-0.5">◆</span>
+        <p class="text-slate-300 text-sm">
+          <strong class="text-yellow-300">Memory hook:</strong>
+          Look for time markers: <em>yesterday / in 1990 / last year</em> → simple past.
+          <em>since / for / already / just / ever / yet</em> → present perfect.
+          <em>before / by the time / after</em> (two past events) → past perfect for the earlier one.
+        </p>
+      </div>
+    </div>
+
+    <!-- 2D: Gerunds vs Infinitives -->
+    <div class={`bg-slate-900 border ${colorMap.sky.border} rounded-xl p-6 mb-4`}>
+      <div class="flex items-center gap-3 mb-4">
+        <span class={`badge ${colorMap.sky.pill}`}>Gerunds vs. Infinitives</span>
+      </div>
+      <div class="grid sm:grid-cols-3 gap-4 mb-5">
+        <div class="bg-rose-900/20 border border-rose-500/20 rounded-xl p-4">
+          <p class="text-rose-400 font-bold text-xs uppercase tracking-widest mb-3">Gerund only (-ing)</p>
+          <div class="space-y-1 text-xs text-slate-300">
+            {['enjoy','avoid','finish','keep','consider','practice','suggest','mind','deny','risk','imagine','miss','postpone','involve'].map(v => (
+              <span class="inline-block bg-slate-800 rounded px-1.5 py-0.5 mr-1 mb-1 font-mono">{v}</span>
+            ))}
+          </div>
+          <p class="text-slate-500 text-xs mt-3 italic">"I enjoy playing tennis."</p>
+        </div>
+        <div class="bg-sky-900/20 border border-sky-500/20 rounded-xl p-4">
+          <p class="text-sky-400 font-bold text-xs uppercase tracking-widest mb-3">Infinitive only (to + verb)</p>
+          <div class="space-y-1 text-xs text-slate-300">
+            {['want','need','decide','hope','plan','agree','refuse','manage','promise','expect','offer','fail','tend','seem','appear'].map(v => (
+              <span class="inline-block bg-slate-800 rounded px-1.5 py-0.5 mr-1 mb-1 font-mono">{v}</span>
+            ))}
+          </div>
+          <p class="text-slate-500 text-xs mt-3 italic">"She agreed to help."</p>
+        </div>
+        <div class="bg-amber-900/20 border border-amber-500/20 rounded-xl p-4">
+          <p class="text-amber-400 font-bold text-xs uppercase tracking-widest mb-3">Both — different meaning</p>
+          <div class="space-y-2 text-xs">
+            {[
+              { verb: 'stop',     g: 'stop smoking (quit)',        i: 'stop to smoke (pause and smoke)' },
+              { verb: 'remember', g: 'remember locking (recall)',  i: 'remember to lock (don\'t forget)' },
+              { verb: 'try',      g: 'try opening (experiment)',   i: 'try to open (attempt)' },
+              { verb: 'forget',   g: 'forget telling (can\'t recall)', i: 'forget to tell (fail to)' },
+            ].map(({ verb, g, i }) => (
+              <div>
+                <p class="text-amber-300 font-mono font-bold">{verb}</p>
+                <p class="text-slate-400">+ing: {g}</p>
+                <p class="text-slate-400">to: {i}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div class="flex items-start gap-3 bg-slate-800/50 rounded-lg p-3">
+        <span class="text-yellow-400 flex-shrink-0 mt-0.5">◆</span>
+        <p class="text-slate-300 text-sm">
+          <strong class="text-yellow-300">Memory hook — FAME verbs always take -ing:</strong>
+          <strong class="text-rose-300"> F</strong>inish ·
+          <strong class="text-rose-300">A</strong>void ·
+          <strong class="text-rose-300">M</strong>ind ·
+          <strong class="text-rose-300">E</strong>njoy.
+          Extended: keep, consider, practice, suggest, risk, imagine, miss, postpone.
+        </p>
+      </div>
+    </div>
+
+    <!-- 2E: Prepositions -->
+    <div class={`bg-slate-900 border ${colorMap.sky.border} rounded-xl p-6`}>
+      <div class="flex items-center gap-3 mb-4">
+        <span class={`badge ${colorMap.sky.pill}`}>Prepositions &amp; Conjunctions</span>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4 mb-5">
+        <div>
+          <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Verb + preposition (collocations)</p>
+          <div class="grid grid-cols-2 gap-1.5 text-xs">
+            {[
+              ['depend on',       'result in'],
+              ['consist of',      'lead to'],
+              ['cope with',       'apply for'],
+              ['insist on',       'wait for'],
+              ['participate in',  'succeed in'],
+              ['contribute to',   'differ from'],
+              ['prevent from',    'recover from'],
+              ['object to',       'benefit from'],
+            ].map(([a, b]) => (
+              <>
+                <code class="bg-slate-800 text-sky-300 px-2 py-1 rounded">{a}</code>
+                <code class="bg-slate-800 text-sky-300 px-2 py-1 rounded">{b}</code>
+              </>
+            ))}
+          </div>
+        </div>
+        <div>
+          <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Subordinating conjunctions</p>
+          <div class="space-y-2 text-xs">
+            {[
+              { type: 'Contrast',   words: 'although · though · even though · whereas · while' },
+              { type: 'Reason',     words: 'because · since · as · given that' },
+              { type: 'Condition',  words: 'if · unless · provided · as long as · in case' },
+              { type: 'Purpose',    words: 'so that · in order that · in order to' },
+              { type: 'Time',       words: 'when · while · as · after · before · until · once · by the time' },
+              { type: 'Result',     words: 'so … that · such … that' },
+            ].map(({ type, words }) => (
+              <div class="bg-slate-800/40 rounded-lg p-2">
+                <span class="text-sky-400 font-bold mr-2">{type}:</span>
+                <span class="text-slate-400">{words}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div class="flex items-start gap-3 bg-slate-800/50 rounded-lg p-3">
+        <span class="text-yellow-400 flex-shrink-0 mt-0.5">◆</span>
+        <p class="text-slate-300 text-sm">
+          <strong class="text-yellow-300">Memory hook:</strong>
+          "Although/However" confusion is very common. <em>Although</em> is a conjunction — joins two clauses.
+          <em>However</em> is an adverb — starts a new sentence or clause after a semicolon.
+          Never write "Although…, however…" — that's a double connector.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 3 — ERROR IDENTIFICATION
+  ════════════════════════════════════════════════════════ -->
+  <section id="errors" class="mb-16 scroll-mt-20">
+    <h2 class="text-xl font-bold text-slate-200 mb-6 flex items-center gap-2">
+      <span class="w-1 h-5 rounded-full bg-rose-500 inline-block"></span>
+      Error Identification
+    </h2>
+
+    <div class={`bg-slate-900 border ${colorMap.rose.border} rounded-xl p-6 mb-4`}>
+      <p class="text-slate-300 text-sm leading-relaxed mb-6">
+        In Section III, a sentence is divided into four labeled segments (A B C D).
+        Exactly one segment contains a grammatical error. The skill is
+        <strong class="text-slate-200">systematic elimination</strong> — check each segment for each error type below,
+        in order of frequency.
+      </p>
+
+      <!-- Error type checklist -->
+      <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-3">Error type priority checklist</p>
+      <div class="space-y-3 mb-6">
+        {[
+          {
+            rank: 1, color: 'rose', category: 'Subject-Verb Agreement',
+            pattern: 'Singular subject → has / is / does / was. Plural subject → have / are / do / were.',
+            examples: [
+              { wrong: 'The number of students have increased.',  right: 'The number of students has increased.' },
+              { wrong: 'Everyone have a different opinion.',       right: 'Everyone has a different opinion.' },
+            ],
+            tip: 'Find the TRUE subject — ignore phrases between subject and verb. "The number of [plural noun]" is singular.',
+          },
+          {
+            rank: 2, color: 'amber', category: 'Verb / Participle Form',
+            pattern: 'Past participle for states/conditions. Gerund (-ing) for ongoing actions or after specific verbs.',
+            examples: [
+              { wrong: 'She walked in, dressing in uniform.',  right: 'She walked in, dressed in uniform.' },
+              { wrong: 'I enjoy to play tennis.',              right: 'I enjoy playing tennis.' },
+            ],
+            tip: 'Ask: is it a STATE (past participle) or an ACTION IN PROGRESS (present participle)?',
+          },
+          {
+            rank: 3, color: 'violet', category: 'Word Form (Noun / Adjective / Adverb)',
+            pattern: 'After a preposition → noun. After a linking verb → adjective. Modifying a verb/adj → adverb.',
+            examples: [
+              { wrong: 'She completed it with easy.',              right: 'She completed it with ease.' },
+              { wrong: 'He behaved very different from others.',   right: 'He behaved very differently from others.' },
+            ],
+            tip: 'Identify the grammatical slot first, then ask: "does the word form match that slot?"',
+          },
+          {
+            rank: 4, color: 'sky', category: 'Missing/Wrong Preposition',
+            pattern: 'Verbs and adjectives require specific prepositions. In relative clauses, the preposition cannot disappear.',
+            examples: [
+              { wrong: 'the hotel which we arrived',     right: 'the hotel at which we arrived' },
+              { wrong: 'She is interested about science.', right: 'She is interested in science.' },
+            ],
+            tip: 'Know your verb/adjective + preposition collocations. "Arrive at/in", "interested in", "responsible for".',
+          },
+          {
+            rank: 5, color: 'emerald', category: 'Such vs So',
+            pattern: 'so + adjective (alone). such + (a/an) + adjective + noun.',
+            examples: [
+              { wrong: 'It was such cold outside.',     right: 'It was so cold outside.' },
+              { wrong: 'She is so a kind person.',      right: 'She is such a kind person.' },
+            ],
+            tip: 'Check what follows: adjective alone → so. Adjective + noun → such (a).',
+          },
+          {
+            rank: 6, color: 'pink', category: 'Noun Number / Fixed Expressions',
+            pattern: 'Many fixed expressions require singular nouns with an article: "have a meal", "make a mistake", "take a break".',
+            examples: [
+              { wrong: 'They sat down to have meals.',   right: 'They sat down to have a meal.' },
+              { wrong: 'She made mistakes on the test.', right: 'She made a mistake on the test.' },
+            ],
+            tip: 'Memorize fixed chunks: have a meal · make a decision · reach an agreement · take a look · give a speech.',
+          },
+        ].map(({ rank, color, category, pattern, examples, tip }) => {
+          const c = colorMap[color as keyof typeof colorMap];
+          return (
+          <div class={`bg-slate-950/60 rounded-xl p-5 border ${c.border}`}>
+            <div class="flex items-center gap-3 mb-3">
+              <span class={`w-6 h-6 rounded-full ${c.bar} flex items-center justify-center text-white text-xs font-bold flex-shrink-0`}>{rank}</span>
+              <span class={`badge ${c.pill}`}>{category}</span>
+            </div>
+            <p class="text-slate-400 text-xs leading-relaxed mb-3">{pattern}</p>
+            <div class="space-y-1.5 mb-3">
+              {examples.map(({ wrong, right }) => (
+                <div class="flex flex-wrap gap-3 text-xs font-mono">
+                  <span class="text-rose-400">{wrong} ✗</span>
+                  <span class="text-slate-600">→</span>
+                  <span class="text-emerald-400">{right} ✓</span>
+                </div>
+              ))}
+            </div>
+            <div class="flex items-start gap-2 bg-slate-800/40 rounded-lg p-2.5">
+              <span class="text-yellow-400 text-xs flex-shrink-0 mt-0.5">◆</span>
+              <p class="text-slate-400 text-xs">{tip}</p>
+            </div>
+          </div>
+          );
+        })}
+      </div>
+
+      <div class="bg-slate-800/40 rounded-xl p-5">
+        <p class="text-rose-300 font-semibold text-sm mb-3">Systematic approach for each sentence</p>
+        <ol class="space-y-1.5 text-sm text-slate-400">
+          {[
+            'Locate the main verb → check subject-verb agreement.',
+            'Check every verb form → past participle for states, gerund after FAME verbs.',
+            'Find all prepositions → do they match the required collocation?',
+            'Identify any adjective/adverb → is the word form correct for its slot?',
+            'Look for "so/such", "have a/make a" patterns.',
+            'The error is in exactly ONE of A, B, C, D — if you find it, stop.',
+          ].map((step, i) => (
+            <li class="flex gap-3">
+              <span class="text-rose-500 font-bold flex-shrink-0 w-4">{i+1}.</span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 4 — READING COMPREHENSION
+  ════════════════════════════════════════════════════════ -->
+  <section id="reading" class="mb-16 scroll-mt-20">
+    <h2 class="text-xl font-bold text-slate-200 mb-6 flex items-center gap-2">
+      <span class="w-1 h-5 rounded-full bg-amber-500 inline-block"></span>
+      Reading Comprehension
+    </h2>
+
+    <!-- 4A: Cloze tests -->
+    <div class={`bg-slate-900 border ${colorMap.amber.border} rounded-xl p-6 mb-4`}>
+      <div class="flex items-center gap-3 mb-4">
+        <span class={`badge ${colorMap.amber.pill}`}>Cloze Tests</span>
+      </div>
+      <p class="text-slate-300 text-sm leading-relaxed mb-5">
+        A cloze test embeds numbered blanks inside a continuous paragraph.
+        You must satisfy two constraints simultaneously: <strong class="text-slate-200">local grammar</strong>
+        (what word class fits syntactically) and <strong class="text-slate-200">global coherence</strong>
+        (what fits the paragraph's argument or topic).
+      </p>
+
+      <div class="grid sm:grid-cols-2 gap-4 mb-5">
+        <div class="bg-slate-800/40 rounded-xl p-4">
+          <p class="text-amber-400 font-bold text-xs uppercase tracking-widest mb-3">Step 1 — Local grammar check</p>
+          <ul class="space-y-1.5 text-xs text-slate-400">
+            <li>• What <strong class="text-slate-300">word class</strong> can go here? (noun/verb/adj/adv/conjunction)</li>
+            <li>• Does it agree with the subject? (singular/plural)</li>
+            <li>• What tense is required by context?</li>
+            <li>• After a preposition → must be a noun or gerund</li>
+            <li>• Eliminate any options that fail grammar first</li>
+          </ul>
+        </div>
+        <div class="bg-slate-800/40 rounded-xl p-4">
+          <p class="text-amber-400 font-bold text-xs uppercase tracking-widest mb-3">Step 2 — Global coherence check</p>
+          <ul class="space-y-1.5 text-xs text-slate-400">
+            <li>• Read the whole sentence + surrounding sentences</li>
+            <li>• Is the blank a <strong class="text-slate-300">connector</strong>? (contrast/cause/addition)</li>
+            <li>• Does it fit the paragraph's overall tone and topic?</li>
+            <li>• Watch for pronoun reference (it/they/this — what do they refer to?)</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Key connector words tested in cloze</p>
+      <div class="grid sm:grid-cols-3 gap-2 mb-5">
+        {[
+          { type: 'Addition',      words: ['moreover', 'furthermore', 'in addition', 'besides'] },
+          { type: 'Contrast',      words: ['however', 'nevertheless', 'on the other hand', 'yet'] },
+          { type: 'Result',        words: ['therefore', 'thus', 'consequently', 'as a result'] },
+          { type: 'Example',       words: ['for instance', 'for example', 'such as', 'namely'] },
+          { type: 'Concession',    words: ['although', 'even though', 'despite', 'in spite of'] },
+          { type: 'Condition',     words: ['provided', 'unless', 'as long as', 'on condition that'] },
+        ].map(({ type, words }) => (
+          <div class="bg-slate-800/40 rounded-lg p-3">
+            <p class="text-amber-400 text-xs font-bold mb-1.5">{type}</p>
+            {words.map(w => <p class="text-slate-300 text-xs font-mono">{w}</p>)}
+          </div>
+        ))}
+      </div>
+
+      <div class="flex items-start gap-3 bg-slate-800/50 rounded-lg p-3">
+        <span class="text-yellow-400 flex-shrink-0 mt-0.5">◆</span>
+        <p class="text-slate-300 text-sm">
+          <strong class="text-yellow-300">Memory hook:</strong>
+          Always read one sentence ahead of the blank. Cloze connectors signal what relationship
+          comes next: <em>contrast</em> (but, however) signals an opposing idea is coming;
+          <em>result</em> (therefore, thus) signals a conclusion from what just happened.
+        </p>
+      </div>
+    </div>
+
+    <!-- 4B: Information extraction -->
+    <div class={`bg-slate-900 border ${colorMap.amber.border} rounded-xl p-6 mb-4`}>
+      <div class="flex items-center gap-3 mb-4">
+        <span class={`badge ${colorMap.amber.pill}`}>Information Extraction</span>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4 mb-5">
+        <div>
+          <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Question types</p>
+          <div class="space-y-2 text-xs">
+            {[
+              { type: 'Factual / literal',     desc: 'Answer is directly stated. Find the sentence, verify word-for-word.', color: 'emerald' },
+              { type: 'Inferential',           desc: 'Answer is implied — not stated directly. Must be supported by the text, not your background knowledge.', color: 'sky' },
+              { type: 'Main idea / tone',      desc: 'What is the passage primarily about? What attitude does the author take?', color: 'violet' },
+              { type: 'Vocabulary in context', desc: 'What does the underlined word mean in this specific passage? Use surrounding sentences.', color: 'amber' },
+            ].map(({ type, desc, color }) => {
+              const c = colorMap[color as keyof typeof colorMap];
+              return (
+                <div class="bg-slate-800/40 rounded-lg p-3">
+                  <p class={`${c.heading} font-bold mb-1`}>{type}</p>
+                  <p class="text-slate-400">{desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <div>
+          <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Common wrong-answer traps</p>
+          <div class="space-y-2 text-xs">
+            {[
+              { trap: 'Scope shift',    ex: 'Passage says "some". Answer says "all". Always wrong.' },
+              { trap: 'Reverse',        ex: 'Passage says A caused B. Trap answer says B caused A.' },
+              { trap: 'True but not in text', ex: 'Correct general knowledge, but not mentioned in this passage.' },
+              { trap: 'Too specific',   ex: 'Passage gives one example; trap says it\'s always/the only case.' },
+              { trap: 'Word reuse',     ex: 'Answer uses exact words from passage but changes key meaning.' },
+            ].map(({ trap, ex }) => (
+              <div class="bg-rose-900/10 border border-rose-500/20 rounded-lg p-3">
+                <p class="text-rose-300 font-bold mb-1">{trap}</p>
+                <p class="text-slate-400">{ex}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-amber-900/10 border border-amber-500/20 rounded-xl p-5">
+        <p class="text-amber-300 font-semibold text-sm mb-3">4-step approach for any reading question</p>
+        <ol class="space-y-1.5 text-sm text-slate-400">
+          {[
+            'Read the question first — know what you\'re looking for before reading.',
+            'Locate the relevant sentence(s) in the passage — underline or mark the key phrase.',
+            'Eliminate the two obviously wrong options first (scope, reversal, not in text).',
+            'Between the remaining two, choose the one most directly supported by the passage text — not your inference.',
+          ].map((step, i) => (
+            <li class="flex gap-3">
+              <span class="text-amber-500 font-bold flex-shrink-0 w-4">{i+1}.</span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+
+    <!-- 4C: True/False validation -->
+    <div class={`bg-slate-900 border ${colorMap.amber.border} rounded-xl p-6`}>
+      <div class="flex items-center gap-3 mb-4">
+        <span class={`badge ${colorMap.amber.pill}`}>True / False Validation</span>
+      </div>
+      <p class="text-slate-300 text-sm leading-relaxed mb-5">
+        True/False questions test precision — not whether a statement <em>sounds</em> right,
+        but whether it <em>exactly matches</em> what the passage states.
+        A statement is <strong class="text-rose-300">false</strong> if the passage says the opposite,
+        or if the detail is not mentioned at all (in most MEXT formats).
+      </p>
+
+      <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-3">High-risk word pairs</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5 text-xs">
+        {[
+          { passage: 'some',        trap: 'all / every'    },
+          { passage: 'most',        trap: 'all'            },
+          { passage: 'often',       trap: 'always'         },
+          { passage: 'may / might', trap: 'will / must'    },
+          { passage: 'increased',   trap: 'doubled'        },
+          { passage: 'before X',    trap: 'after X'        },
+          { passage: 'A caused B',  trap: 'B caused A'     },
+          { passage: 'one example', trap: 'the only case'  },
+        ].map(({ passage, trap }) => (
+          <div class="bg-slate-800/50 rounded-lg p-2.5 text-center">
+            <p class="text-emerald-400 font-mono">{passage}</p>
+            <p class="text-slate-600 text-xs">vs</p>
+            <p class="text-rose-400 font-mono">{trap} ✗</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4 mb-5">
+        <div class="bg-emerald-900/20 border border-emerald-500/20 rounded-xl p-4 text-xs">
+          <p class="text-emerald-400 font-bold uppercase tracking-widest mb-2">Mark TRUE only when:</p>
+          <ul class="space-y-1 text-slate-400">
+            <li>• Every factual claim matches the passage exactly</li>
+            <li>• Numbers, dates, people, places all confirmed</li>
+            <li>• The scope (all/some/most) is the same</li>
+            <li>• The cause-effect direction is the same</li>
+          </ul>
+        </div>
+        <div class="bg-rose-900/20 border border-rose-500/20 rounded-xl p-4 text-xs">
+          <p class="text-rose-400 font-bold uppercase tracking-widest mb-2">Mark FALSE when:</p>
+          <ul class="space-y-1 text-slate-400">
+            <li>• Passage says the opposite of the statement</li>
+            <li>• Statement changes a key qualifier (some → all)</li>
+            <li>• Statement reverses cause and effect</li>
+            <li>• Information is not mentioned anywhere in the passage</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flex items-start gap-3 bg-slate-800/50 rounded-lg p-3">
+        <span class="text-yellow-400 flex-shrink-0 mt-0.5">◆</span>
+        <p class="text-slate-300 text-sm">
+          <strong class="text-yellow-300">Memory hook:</strong>
+          Treat every True/False statement like a contract clause.
+          Find the <em>exact sentence</em> in the passage that supports or contradicts it.
+          If you cannot point to a specific line, it is not "True" — it is either False or Not Given.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section>
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-8 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+      <div>
+        <h3 class="text-slate-100 font-bold text-lg mb-1">Put it into practice</h3>
+        <p class="text-slate-400 text-sm">Take a timed exam or review past mistakes to apply these patterns.</p>
+      </div>
+      <div class="flex gap-3 flex-shrink-0">
+        <a href="/practice" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-2.5 rounded-xl transition-colors text-sm">
+          Practice Exams →
+        </a>
+        <a href="/mistakes" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-5 py-2.5 rounded-xl transition-colors text-sm">
+          Error Log →
+        </a>
+      </div>
+    </div>
+  </section>
+
+</Layout>

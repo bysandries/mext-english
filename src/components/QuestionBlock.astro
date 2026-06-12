@@ -1,0 +1,110 @@
+---
+import type { StaticQuestion, SectionType } from '../types/index.js';
+
+interface Props {
+  question: StaticQuestion;
+  sectionType: SectionType;
+  mode: 'review' | 'practice' | 'test';
+  correctAnswer?: string | null;
+}
+
+const { question, sectionType, mode, correctAnswer } = Astro.props;
+const opts = ['A','B','C','D'] as const;
+
+function optText(k: string) {
+  if (k === 'A') return question.optionA;
+  if (k === 'B') return question.optionB;
+  if (k === 'C') return question.optionC;
+  return question.optionD ?? '';
+}
+
+// Error detection: split the reconstructed paragraph into labeled segments
+function errorSegments(text: string) {
+  const parts = text.split(/\b([A-D])\s+/);
+  const segs: { label: string; text: string }[] = [];
+  for (let i = 1; i < parts.length - 1; i += 2) {
+    segs.push({ label: parts[i], text: parts[i+1]?.trim() ?? '' });
+  }
+  return segs;
+}
+---
+
+<div
+  class="question-block space-y-3"
+  data-question-id={question.id}
+  data-correct={correctAnswer ?? ''}
+>
+  {sectionType === 'ERROR_DETECTION' ? (
+    <!-- Error Detection -->
+    <p class="text-sm text-slate-500">
+      <span class="mr-2">{question.number}.</span>
+      Identify the grammatically incorrect part:
+    </p>
+    <div class="bg-slate-800/40 rounded-lg p-4 leading-relaxed text-slate-200">
+      {errorSegments(question.text).map(({ label, text }) => (
+        <span class="mr-1">
+          <span class={`text-xs font-bold mr-1 ${
+            mode === 'review' && correctAnswer === label
+              ? 'text-rose-400 underline'
+              : 'text-slate-400'
+          }`}>[{label}]</span>{text}
+        </span>
+      ))}
+    </div>
+    <div class="flex gap-3">
+      {opts.map((key) => {
+        const isCorrect = mode === 'review' && correctAnswer === key;
+        return (
+          <button
+            class={[
+              'option-btn flex-1 rounded-lg border py-2 font-bold transition-colors',
+              isCorrect
+                ? 'border-emerald-500 bg-emerald-900/40 text-emerald-200'
+                : mode === 'review'
+                ? 'border-slate-700 bg-slate-800/50 text-slate-500 cursor-default'
+                : 'border-slate-600 bg-slate-800/50 hover:border-slate-400 cursor-pointer',
+            ].join(' ')}
+            data-option={key}
+            disabled={mode === 'review'}
+          >
+            {key}
+          </button>
+        );
+      })}
+    </div>
+  ) : (
+    <!-- Multiple Choice (Vocabulary / Grammar / Reading) -->
+    <p class="font-medium leading-relaxed">
+      <span class="text-slate-500 mr-2">{question.number}.</span>
+      {question.text}
+    </p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      {opts.filter((k) => optText(k)).map((key) => {
+        const text = optText(key);
+        const isCorrect = mode === 'review' && correctAnswer === key;
+        return (
+          <button
+            class={[
+              'option-btn flex items-start gap-3 rounded-lg border px-4 py-3 text-left transition-colors',
+              isCorrect
+                ? 'border-emerald-500 bg-emerald-900/30 text-emerald-200'
+                : mode === 'review'
+                ? 'border-slate-700 bg-slate-800/30 text-slate-500 cursor-default'
+                : 'border-slate-700 bg-slate-800/50 hover:border-slate-500 cursor-pointer',
+            ].join(' ')}
+            data-option={key}
+            disabled={mode === 'review'}
+          >
+            <span class="font-bold shrink-0 text-slate-400">{key}</span>
+            <span>{text}</span>
+          </button>
+        );
+      })}
+    </div>
+  )}
+
+  <!-- Feedback slot (practice / test mode, populated by JS) -->
+  {mode !== 'review' && (
+    <div class="feedback hidden text-sm font-medium mt-1"></div>
+  )}
+</div>

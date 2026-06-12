@@ -1,0 +1,274 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import QuestionBlock from '../../components/QuestionBlock.astro';
+import { getStaticExamPaths } from '../../lib/exams.js';
+
+export const getStaticPaths = getStaticExamPaths;
+
+const { exam, answerKey } = Astro.props;
+
+const TYPE_LABELS: Record<string, string> = {
+  'research':              'Research Students',
+  'college-of-technology': 'College of Technology',
+  'specialized-training':  'Specialized Training College',
+};
+
+const SECTION_NAMES: Record<string, string> = {
+  I: 'Vocabulary', II: 'Grammar', III: 'Error Detection',
+  IV: 'Cloze', V_1: 'Reading I', V_2: 'Reading II',
+};
+
+function optText(q: any, k: string) {
+  return k === 'A' ? q.optionA : k === 'B' ? q.optionB : k === 'C' ? q.optionC : q.optionD ?? '';
+}
+
+function fillClozePassage(passage: string, questions: any[], key: Record<string,string>|null) {
+  let out = passage;
+  for (const q of questions) {
+    const correct = key?.[q.id];
+    const fill = correct
+      ? `<strong class="text-emerald-300 underline underline-offset-4">${optText(q, correct)}</strong>`
+      : `<span class="text-slate-500">(${q.number})</span>`;
+    out = out.replace(new RegExp(`\\(\\s*${q.number}\\s*\\)`, 'g'), fill);
+  }
+  return out;
+}
+
+const totalQuestions = exam.sections.reduce((n, s) => n + s.questions.length, 0);
+const serializedAnswerKey = JSON.stringify(answerKey ?? {});
+---
+
+<Layout title={`Practice — ${exam.year}`} activeNav="practice">
+  <!-- Header -->
+  <div class="sticky top-[57px] z-40 bg-slate-950/95 backdrop-blur border-b border-slate-800 py-3 mb-6">
+    <div class="flex items-center justify-between gap-4 flex-wrap">
+      <div>
+        <a href="/practice" class="text-slate-500 hover:text-slate-300 text-xs transition-colors">← All exams</a>
+        <p class="font-bold text-slate-100">{exam.year} — Practice Mode</p>
+        <p class="text-xs text-slate-500">{TYPE_LABELS[exam.studentType] ?? exam.studentType}</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <p class="text-sm text-slate-400">
+          <span id="answered-count" class="text-slate-200 font-bold">0</span>
+          <span class="text-slate-600">/{totalQuestions}</span>
+        </p>
+        <button
+          id="score-btn"
+          class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition-colors"
+        >
+          See Score
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Score summary (hidden until user clicks See Score) -->
+  <div id="score-summary" class="hidden mb-8 bg-slate-900 border border-indigo-500/30 rounded-xl p-6 space-y-4">
+    <h2 class="text-xl font-bold">Score Summary</h2>
+    <div id="score-overall" class="text-5xl font-black tabular-nums"></div>
+    <div id="score-by-section" class="space-y-3"></div>
+    <button
+      id="clear-btn"
+      class="text-xs text-slate-600 hover:text-slate-400 underline transition-colors mt-2"
+    >
+      Clear answers &amp; start over
+    </button>
+  </div>
+
+  <!-- Section tabs -->
+  <div class="flex gap-2 overflow-x-auto pb-2 mb-6">
+    {exam.sections.map((s, i) => (
+      <button
+        class={`section-tab px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${i === 0 ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-slate-200'}`}
+        data-section-tab={s.label}
+      >
+        {s.label}
+      </button>
+    ))}
+  </div>
+
+  <!-- Sections -->
+  {exam.sections.map((section, i) => (
+    <div
+      class={`section-content space-y-6 ${i !== 0 ? 'hidden' : ''}`}
+      data-section-content={section.label}
+    >
+      <h2 class="text-base font-semibold text-slate-400">
+        Section {section.label} — {SECTION_NAMES[section.label] ?? section.type}
+      </h2>
+
+      {section.type === 'CLOZE' && section.passage && (
+        <div
+          class="bg-slate-800/40 rounded-xl p-5 leading-relaxed text-slate-200 whitespace-pre-wrap"
+          set:html={fillClozePassage(section.passage, section.questions, answerKey)}
+        />
+      )}
+      {section.type === 'READING' && section.passage && (
+        <div class="bg-slate-800/40 rounded-xl p-5 leading-relaxed text-slate-200 whitespace-pre-wrap">
+          {section.passage}
+        </div>
+      )}
+
+      {section.questions.map((q) => (
+        <QuestionBlock question={q} sectionType={section.type} mode="practice" />
+      ))}
+
+      <!-- Section navigation -->
+      <div class="flex justify-between pt-4 border-t border-slate-800">
+        {i > 0
+          ? <button class="nav-prev px-4 py-2 rounded-lg border border-slate-700 text-slate-300 hover:border-slate-500 transition-colors text-sm" data-target={exam.sections[i-1].label}>← Previous</button>
+          : <span />
+        }
+        {i < exam.sections.length - 1
+          ? <button class="nav-next px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition-colors" data-target={exam.sections[i+1].label}>Next →</button>
+          : <button id="score-btn-bottom" class="px-6 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-colors">See Score</button>
+        }
+      </div>
+    </div>
+  ))}
+</Layout>
+
+<script is:inline define:vars={{ answerKeyJSON: serializedAnswerKey, totalQuestions }}>
+  const answerKey = JSON.parse(answerKeyJSON);
+  const hasKey = Object.keys(answerKey).length > 0;
+  const userAnswers = {};
+
+  // ── Section navigation ──────────────────────────────────
+  function showSection(label) {
+    document.querySelectorAll('[data-section-content]').forEach(el => {
+      el.classList.toggle('hidden', el.dataset.sectionContent !== label);
+    });
+    document.querySelectorAll('[data-section-tab]').forEach(tab => {
+      const active = tab.dataset.sectionTab === label;
+      tab.classList.toggle('bg-indigo-600', active);
+      tab.classList.toggle('text-white', active);
+      tab.classList.toggle('bg-slate-800', !active);
+      tab.classList.toggle('text-slate-400', !active);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.querySelectorAll('[data-section-tab]').forEach(tab => {
+    tab.addEventListener('click', () => showSection(tab.dataset.sectionTab));
+  });
+  document.querySelectorAll('.nav-prev, .nav-next').forEach(btn => {
+    btn.addEventListener('click', () => showSection(btn.dataset.target));
+  });
+
+  // ── Answer selection with immediate feedback ─────────────
+  function updateProgress() {
+    document.getElementById('answered-count').textContent = Object.keys(userAnswers).length;
+  }
+
+  document.querySelectorAll('.question-block').forEach(block => {
+    const qId = block.dataset.questionId;
+    const correct = answerKey[qId] || null;
+
+    block.querySelectorAll('.option-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        if (this.disabled) return;
+
+        const selected = this.dataset.option;
+        const alreadyAnswered = !!userAnswers[qId];
+        userAnswers[qId] = selected;
+
+        // Reset all buttons in this question
+        block.querySelectorAll('.option-btn').forEach(b => {
+          b.classList.remove(
+            'border-indigo-500','bg-indigo-900/30','text-indigo-200',
+            'border-emerald-500','bg-emerald-900/30','text-emerald-200',
+            'border-red-500','bg-red-900/30','text-red-200'
+          );
+          b.classList.add('border-slate-700','bg-slate-800/50');
+        });
+
+        if (hasKey && correct) {
+          // Show correct/incorrect immediately
+          if (selected === correct) {
+            this.classList.remove('border-slate-700','bg-slate-800/50');
+            this.classList.add('border-emerald-500','bg-emerald-900/30','text-emerald-200');
+          } else {
+            this.classList.remove('border-slate-700','bg-slate-800/50');
+            this.classList.add('border-red-500','bg-red-900/30','text-red-200');
+            // Highlight correct answer
+            const correctBtn = block.querySelector(`[data-option="${correct}"]`);
+            if (correctBtn) {
+              correctBtn.classList.remove('border-slate-700','bg-slate-800/50');
+              correctBtn.classList.add('border-emerald-500','bg-emerald-900/30','text-emerald-200');
+            }
+            // Disable further clicks once answered incorrectly
+            block.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+          }
+        } else {
+          // No answer key: just mark selected
+          this.classList.remove('border-slate-700','bg-slate-800/50');
+          this.classList.add('border-indigo-500','bg-indigo-900/30','text-indigo-200');
+        }
+
+        if (!alreadyAnswered) updateProgress();
+      });
+    });
+  });
+
+  // ── Score summary ────────────────────────────────────────
+  function computeScore() {
+    const bySection = {};
+    let totalCorrect = 0;
+
+    document.querySelectorAll('.question-block').forEach(block => {
+      const qId = block.dataset.questionId;
+      const sectionLabel = qId.split('_').slice(0,-1).join('_') || qId.split('_')[0];
+      if (!bySection[sectionLabel]) bySection[sectionLabel] = { total: 0, correct: 0 };
+      bySection[sectionLabel].total++;
+      const sel = userAnswers[qId];
+      const correct = answerKey[qId];
+      if (sel && correct && sel === correct) {
+        bySection[sectionLabel].correct++;
+        totalCorrect++;
+      }
+    });
+
+    return { bySection, totalCorrect };
+  }
+
+  const SECTION_NAMES = {
+    I:'Vocabulary', II:'Grammar', III:'Error Detection',
+    IV:'Cloze', V_1:'Reading I', V_2:'Reading II'
+  };
+
+  function showScore() {
+    const { bySection, totalCorrect } = computeScore();
+    const answered = Object.keys(userAnswers).length;
+    const pct = answered > 0 && hasKey ? Math.round((totalCorrect / totalQuestions) * 100) : null;
+
+    const overallEl = document.getElementById('score-overall');
+    if (pct !== null) {
+      const color = pct >= 70 ? 'text-emerald-400' : pct >= 50 ? 'text-amber-400' : 'text-rose-400';
+      overallEl.innerHTML = `<span class="${color}">${pct}%</span> <span class="text-slate-600 text-2xl font-normal">${totalCorrect}/${totalQuestions}</span>`;
+    } else {
+      overallEl.innerHTML = `<span class="text-slate-300 text-2xl font-semibold">${answered}/${totalQuestions} answered</span><p class="text-sm text-slate-500 mt-2">Add an answer key to see your score.</p>`;
+    }
+
+    const bySectionEl = document.getElementById('score-by-section');
+    bySectionEl.innerHTML = Object.entries(bySection).map(([label, { total, correct }]) => {
+      const p = total ? Math.round((correct / total) * 100) : 0;
+      return `<div class="space-y-1">
+        <div class="flex justify-between text-sm">
+          <span class="text-slate-300">Section ${label} — ${SECTION_NAMES[label] ?? label}</span>
+          <span class="text-slate-400 tabular-nums">${hasKey ? `${correct}/${total}` : `${total} answered`}</span>
+        </div>
+        ${hasKey ? `<div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-indigo-500" style="width:${p}%"></div></div>` : ''}
+      </div>`;
+    }).join('');
+
+    document.getElementById('score-summary').classList.remove('hidden');
+    document.getElementById('score-summary').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  document.getElementById('score-btn').addEventListener('click', showScore);
+  document.getElementById('score-btn-bottom')?.addEventListener('click', showScore);
+  document.getElementById('clear-btn').addEventListener('click', () => {
+    if (!confirm('Clear all your answers and start over?')) return;
+    window.location.reload();
+  });
+</script>
