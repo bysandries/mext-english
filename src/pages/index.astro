@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 
+const base = import.meta.env.BASE_URL;
 const sections = [
   {
     id: 'I',
@@ -341,7 +342,7 @@ const colorMap: Record<string, { badge: string; border: string; dot: string }> =
             Verb forms, prepositions in relative clauses, such/so, noun forms, agreement, noun number.
             Fixing these 6 patterns covers all 7 of your missed errors.
           </p>
-          <a href="/mistakes#grammar-rules" class="inline-block mt-3 text-rose-400 hover:text-rose-300 text-sm font-semibold transition-colors">
+          <a href={`${base}mistakes#grammar-rules`} class="inline-block mt-3 text-rose-400 hover:text-rose-300 text-sm font-semibold transition-colors">
             Study the rules →
           </a>
         </div>
@@ -354,7 +355,7 @@ const colorMap: Record<string, { badge: string; border: string; dot: string }> =
           <p class="text-slate-400 text-sm mt-1">
             Grammar patterns applied within longer sentences. Reviewing Section III rules will also directly help here.
           </p>
-          <a href="/mistakes#section-ii" class="inline-block mt-3 text-amber-400 hover:text-amber-300 text-sm font-semibold transition-colors">
+          <a href={`${base}mistakes#section-ii`} class="inline-block mt-3 text-amber-400 hover:text-amber-300 text-sm font-semibold transition-colors">
             See wrong answers →
           </a>
         </div>
@@ -367,7 +368,7 @@ const colorMap: Record<string, { badge: string; border: string; dot: string }> =
           <p class="text-slate-400 text-sm mt-1">
             Reading inference and detail questions. Practice skimming for main ideas and scanning for specific information.
           </p>
-          <a href="/mistakes#section-iv" class="inline-block mt-3 text-amber-400 hover:text-amber-300 text-sm font-semibold transition-colors">
+          <a href={`${base}mistakes#section-iv`} class="inline-block mt-3 text-amber-400 hover:text-amber-300 text-sm font-semibold transition-colors">
             See wrong answers →
           </a>
         </div>
@@ -382,7 +383,7 @@ const colorMap: Record<string, { badge: string; border: string; dot: string }> =
         <h3 class="text-slate-100 font-bold text-lg mb-1">Ready to review your mistakes?</h3>
         <p class="text-slate-400 text-sm">Grammar rules, error patterns, and targeted practice — all in one place.</p>
       </div>
-      <a href="/mistakes"
+      <a href={`${base}mistakes`}
         class="flex-shrink-0 bg-rose-500 hover:bg-rose-600 text-white font-bold px-6 py-3 rounded-xl transition-colors text-sm">
         Go to Mistakes Analysis →
       </a>

@@ -34,6 +34,7 @@ function fillClozePassage(passage: string, questions: any[], key: Record<string,
   return out;
 }
 
+const base = import.meta.env.BASE_URL;
 const totalQuestions = exam.sections.reduce((n, s) => n + s.questions.length, 0);
 const serializedAnswerKey = JSON.stringify(answerKey ?? {});
 ---
@@ -43,7 +44,7 @@ const serializedAnswerKey = JSON.stringify(answerKey ?? {});
   <div class="sticky top-[57px] z-40 bg-slate-950/95 backdrop-blur border-b border-slate-800 py-3 mb-6">
     <div class="flex items-center justify-between gap-4 flex-wrap">
       <div>
-        <a href="/practice" class="text-slate-500 hover:text-slate-300 text-xs transition-colors">← All exams</a>
+        <a href={`${base}practice`} class="text-slate-500 hover:text-slate-300 text-xs transition-colors">← All exams</a>
         <p class="font-bold text-slate-100">{exam.year} — Practice Mode</p>
         <p class="text-xs text-slate-500">{TYPE_LABELS[exam.studentType] ?? exam.studentType}</p>
       </div>

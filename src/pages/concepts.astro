@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 
+const base = import.meta.env.BASE_URL;
 const topics = [
   { id: 'vocabulary',    label: 'Vocabulary',    color: 'violet' },
   { id: 'grammar',       label: 'Grammar',       color: 'sky'    },
@@ -28,7 +29,7 @@ const colorMap: Record<string, { pill: string; bar: string; border: string; head
     <p class="text-slate-400 text-sm max-w-2xl leading-relaxed">
       Core topics tested on every MEXT English exam. Each section covers the pattern, examples,
       and the memory hook that makes it stick. Use this alongside the
-      <a href="/practice" class="text-sky-400 hover:text-sky-300 underline underline-offset-2 transition-colors">practice exams</a>.
+      <a href={`${base}practice`} class="text-sky-400 hover:text-sky-300 underline underline-offset-2 transition-colors">practice exams</a>.
     </p>
     <!-- Quick-jump nav -->
     <div class="flex flex-wrap gap-2 mt-5">
@@ -912,10 +913,10 @@ const colorMap: Record<string, { pill: string; bar: string; border: string; head
         <p class="text-slate-400 text-sm">Take a timed exam or review past mistakes to apply these patterns.</p>
       </div>
       <div class="flex gap-3 flex-shrink-0">
-        <a href="/practice" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-2.5 rounded-xl transition-colors text-sm">
+        <a href={`${base}practice`} class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-2.5 rounded-xl transition-colors text-sm">
           Practice Exams →
         </a>
-        <a href="/mistakes" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-5 py-2.5 rounded-xl transition-colors text-sm">
+        <a href={`${base}mistakes`} class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-5 py-2.5 rounded-xl transition-colors text-sm">
           Error Log →
         </a>
       </div>

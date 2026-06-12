@@ -4,6 +4,7 @@ interface Props {
   activeNav?: 'dashboard' | 'concepts' | 'practice' | 'mistakes';
 }
 const { title, activeNav } = Astro.props;
+const base = import.meta.env.BASE_URL;
 ---
 <!doctype html>
 <html lang="en" class="scroll-smooth">
@@ -33,24 +34,24 @@ const { title, activeNav } = Astro.props;
     <!-- Navigation -->
     <nav class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur border-b border-slate-800">
       <div class="max-w-5xl mx-auto px-5 py-3 flex items-center justify-between">
-        <a href="/" class="flex items-center gap-2">
+        <a href={base} class="flex items-center gap-2">
           <span class="text-violet-400 font-bold text-base tracking-tight">MEXT 2014</span>
           <span class="text-slate-600 text-sm hidden sm:inline">English Review</span>
         </a>
         <div class="flex gap-1">
-          <a href="/"
+          <a href={base}
             class={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${activeNav === 'dashboard' ? 'bg-violet-500/20 text-violet-300' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}>
             Dashboard
           </a>
-          <a href="/concepts"
+          <a href={`${base}concepts`}
             class={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${activeNav === 'concepts' ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}>
             Concepts
           </a>
-          <a href="/practice"
+          <a href={`${base}practice`}
             class={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${activeNav === 'practice' ? 'bg-indigo-500/20 text-indigo-300' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}>
             Practice
           </a>
-          <a href="/mistakes"
+          <a href={`${base}mistakes`}
             class={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${activeNav === 'mistakes' ? 'bg-rose-500/20 text-rose-300' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}>
             Mistakes
           </a>
