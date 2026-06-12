@@ -61,7 +61,7 @@ function fillClozePassage(passage: string, questions: any[], key: Record<string,
       <section>
         <h2 class="text-lg font-bold text-slate-200 mb-1 flex items-center gap-2">
           <span class="text-slate-500 text-sm font-mono">Section {section.label}</span>
-          <span>{SECTION_NAMES[section.label] ?? section.type}</span>
+          <span>{section.name ?? SECTION_NAMES[section.label] ?? section.type}</span>
         </h2>
 
         {/* Cloze: passage with answers filled in */}

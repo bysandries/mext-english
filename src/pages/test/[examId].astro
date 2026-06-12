@@ -71,7 +71,7 @@ const STORAGE_KEY = `mext_test_${exam.examId}`;
       data-section-content={section.label}
     >
       <h2 class="text-base font-semibold text-slate-400">
-        Section {section.label} — {SECTION_NAMES[section.label] ?? section.type}
+        Section {section.label} — {section.name ?? SECTION_NAMES[section.label] ?? section.type}
       </h2>
 
       {section.type === 'CLOZE' && section.passage && (

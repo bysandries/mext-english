@@ -18,6 +18,7 @@ export interface StaticQuestion {
 export interface StaticSection {
   label: string;
   type: SectionType;
+  name?: string | null;
   passage: string | null;
   questions: StaticQuestion[];
 }

@@ -34,6 +34,7 @@ export function loadAllExams(): ExamEntry[] {
       sections: parsed.sections.map((s) => ({
         label: s.label,
         type: s.type,
+        name: s.name ?? null,
         passage: s.passage ?? null,
         questions: s.questions.map((q) => ({
           id: `${s.label}_${q.number}`,

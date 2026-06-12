@@ -7,11 +7,14 @@ import { parseVocabularySection } from './parsers/vocabulary.js';
 import { parseErrorDetectionSection } from './parsers/errorDetection.js';
 import { parseClozeSection } from './parsers/clozeTest.js';
 import { parseReadingSection } from './parsers/reading.js';
+import { isCollegeFormat, parseCollegeExam } from './parsers/college.js';
 import type { ParsedExam, ParsedSection, SectionType } from './types.js';
 
 export { type ParsedExam, type ParsedSection } from './types.js';
 
 export function parseExamText(text: string): ParsedExam {
+  if (isCollegeFormat(text)) return parseCollegeExam(text);
+
   const year = extractYear(text);
   const studentType = extractStudentType(text);
   const rawSections = splitIntoSections(text);
