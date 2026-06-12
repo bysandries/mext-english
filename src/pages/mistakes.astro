@@ -1,0 +1,586 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+/* ─── Score summary ─── */
+const wrongTotal = 7 + 5 + 4; // III + II + IV
+
+/* ─── Section II wrong answers ─── */
+const sectionIIWrong = [
+  { q: 2,  yours: 'D', correct: 'B', note: 'Your answer was D; correct is B. Grammar pattern in context.' },
+  { q: 6,  yours: 'A', correct: 'C', note: 'Your answer was A; correct is C.' },
+  { q: 7,  yours: 'B', correct: 'C', note: 'Your answer was B; correct is C.' },
+  { q: 9,  yours: 'A', correct: 'D', note: 'Your answer was A; correct is D.' },
+  { q: 10, yours: 'A', correct: 'B', note: 'Your answer was A; correct is B.' },
+];
+
+/* ─── Section III grammar rules ─── */
+const grammarErrors = [
+  {
+    q: 'III — Q2',
+    category: 'Participle Forms',
+    borderClass: 'rule-border-violet',
+    badgeClass: 'bg-violet-500/20 text-violet-300',
+    wrong: 'dressing',
+    correct: 'dressed',
+    fullCorrection: '"dressing" → "dressed"',
+    explanation:
+      'A <strong>past participle</strong> (dressed) describes a <em>state or condition</em> — what something looks like or is. ' +
+      'A <strong>present participle</strong> (dressing) describes an <em>active, ongoing process</em> — the act of putting on clothes. ' +
+      'In the sentence, the person is already wearing the uniform, not in the process of putting it on.',
+    examples: [
+      { sentence: 'She walked in, <span class="text-emerald-400 font-semibold">dressed</span> in a blue uniform.', label: '✓ State/condition (wearing it)' },
+      { sentence: 'He sat <span class="text-emerald-400 font-semibold">exhausted</span> on the bench.', label: '✓ Past participle as adjective' },
+      { sentence: '<span class="text-emerald-400 font-semibold">Written</span> in French, the book was hard to read.', label: '✓ Reduced relative clause' },
+      { sentence: 'She was <span class="text-rose-400 line-through">dressing</span> in the uniform when she arrived. ✗', label: '✗ Wrong — implies she was putting it on right then' },
+    ],
+    tip: 'Ask yourself: is it describing a <em>state</em> (past participle) or an <em>action in progress</em> (present participle)?',
+  },
+  {
+    q: 'III — Q4',
+    category: 'Subject-Verb Agreement',
+    borderClass: 'rule-border-sky',
+    badgeClass: 'bg-sky-500/20 text-sky-300',
+    wrong: 'have',
+    correct: 'has',
+    fullCorrection: '"have" → "has"',
+    explanation:
+      'A <strong>third-person singular subject</strong> (he / she / it / any single noun) requires <code>has</code> in the present perfect, not <code>have</code>. ' +
+      'The most common trap: a long phrase comes between the subject and the verb, making the subject easy to forget.',
+    examples: [
+      { sentence: 'The number of students <span class="text-emerald-400 font-semibold">has</span> increased.', label: '✓ Singular subject "the number"' },
+      { sentence: 'This disease <span class="text-emerald-400 font-semibold">has</span> caused many deaths.', label: '✓ Singular subject' },
+      { sentence: 'Everyone in both classes <span class="text-emerald-400 font-semibold">has</span> passed.', label: '✓ "Everyone" is always singular' },
+      { sentence: 'The team <span class="text-rose-400 line-through">have</span> won three times. ✗', label: '✗ Should be "has" (singular noun as subject)' },
+    ],
+    tip: '<strong>Ignore phrases</strong> between subject and verb. Find the true subject, check if it\'s singular → use <code>has / is / does</code>.',
+  },
+  {
+    q: 'III — Q5',
+    category: 'Prepositions in Relative Clauses',
+    borderClass: 'rule-border-amber',
+    badgeClass: 'bg-amber-500/20 text-amber-300',
+    wrong: 'which',
+    correct: 'at which',
+    fullCorrection: '"which" → "at which"',
+    explanation:
+      'Many verbs require a preposition: <code>arrive <strong>at</strong></code>, <code>look <strong>at</strong></code>, <code>apply <strong>for</strong></code>, <code>wait <strong>for</strong></code>, <code>rely <strong>on</strong></code>. ' +
+      'When you form a relative clause, that preposition <strong>cannot disappear</strong>. ' +
+      'You have two correct options: move the preposition before <em>which</em>, or leave it at the end.',
+    examples: [
+      { sentence: 'The hotel <span class="text-emerald-400 font-semibold">at which</span> we arrived was lovely.', label: '✓ Formal: preposition before which' },
+      { sentence: 'The hotel <span class="text-emerald-400 font-semibold">which</span> we arrived <span class="text-emerald-400 font-semibold">at</span> was lovely.', label: '✓ Informal: preposition at end' },
+      { sentence: 'The topic <span class="text-emerald-400 font-semibold">on which</span> she focused was interesting.', label: '✓ focus ON → on which' },
+      { sentence: 'The hotel <span class="text-rose-400 line-through">which</span> we arrived was lovely. ✗', label: '✗ Missing preposition — "arrive" needs "at"' },
+    ],
+    tip: 'Before writing a relative clause, ask: does the verb need a preposition? If yes, include it.',
+  },
+  {
+    q: 'III — Q7',
+    category: 'Noun Number in Fixed Expressions',
+    borderClass: 'rule-border-emerald',
+    badgeClass: 'bg-emerald-500/20 text-emerald-300',
+    wrong: 'meals',
+    correct: 'meal',
+    fullCorrection: '"meals" → "meal"',
+    explanation:
+      'English has many fixed expressions that require the <strong>singular noun with an article</strong>, even when you might logically expect a plural. ' +
+      'These are formulaic chunks — learn them as complete phrases, not word-by-word.',
+    examples: [
+      { sentence: 'They sat down to have <span class="text-emerald-400 font-semibold">a meal</span> together.', label: '✓ Fixed: "have a meal"' },
+      { sentence: 'She made <span class="text-emerald-400 font-semibold">a mistake</span> on the test.', label: '✓ Fixed: "make a mistake"' },
+      { sentence: 'They finally reached <span class="text-emerald-400 font-semibold">an agreement</span>.', label: '✓ Fixed: "reach an agreement"' },
+      { sentence: 'Can you take <span class="text-emerald-400 font-semibold">a look</span> at this?', label: '✓ Fixed: "take a look"' },
+    ],
+    tip: 'Common fixed-expression pattern: verb + <code>a/an</code> + singular noun. Memorize these as chunks: <em>have a meal, make a decision, take a break</em>.',
+  },
+  {
+    q: 'III — Q8',
+    category: 'Such vs So',
+    borderClass: 'rule-border-pink',
+    badgeClass: 'bg-pink-500/20 text-pink-300',
+    wrong: 'such',
+    correct: 'so',
+    fullCorrection: '"such" → "so"',
+    explanation:
+      'The rule is structural — it depends on what follows:<br>' +
+      '<strong>so</strong> + adjective (or adverb) alone — no noun immediately after.<br>' +
+      '<strong>such</strong> + (a/an) + adjective + noun — a noun must follow.',
+    examples: [
+      { sentence: 'It was <span class="text-emerald-400 font-semibold">so</span> cold that we stayed inside.', label: '✓ so + adjective alone' },
+      { sentence: 'He spoke <span class="text-emerald-400 font-semibold">so</span> quickly that I missed it.', label: '✓ so + adverb alone' },
+      { sentence: 'It was <span class="text-emerald-400 font-semibold">such a</span> cold day that we stayed inside.', label: '✓ such + a + adj + noun' },
+      { sentence: 'She is <span class="text-emerald-400 font-semibold">such</span> a kind person.', label: '✓ such + a + adj + noun' },
+      { sentence: 'It was <span class="text-rose-400 line-through">such</span> cold outside. ✗', label: '✗ No noun after → should be "so cold"' },
+    ],
+    tip: '<strong>Check what comes next.</strong> Adjective alone? → <code>so</code>. Adjective + noun? → <code>such (a)</code>.',
+  },
+  {
+    q: 'III — Q9',
+    category: 'Word Form — Noun vs Adjective',
+    borderClass: 'rule-border-rose',
+    badgeClass: 'bg-rose-500/20 text-rose-300',
+    wrong: 'easy',
+    correct: 'ease',
+    fullCorrection: '"easy" → "ease"',
+    explanation:
+      'A <strong>preposition</strong> (with, by, in, from, for…) must be followed by a <strong>noun</strong> or noun phrase, not an adjective. ' +
+      '<em>Easy</em> is an adjective — it can\'t follow a preposition directly. ' +
+      '<em>Ease</em> is the noun form of <em>easy</em>.',
+    examples: [
+      { sentence: 'She completed the task <span class="text-emerald-400 font-semibold">with ease</span>.', label: '✓ preposition + noun' },
+      { sentence: 'They lived <span class="text-emerald-400 font-semibold">in peace</span>.', label: '✓ in + noun (not "in peaceful")' },
+      { sentence: 'He answered <span class="text-emerald-400 font-semibold">with confidence</span>.', label: '✓ confident → confidence (noun form)' },
+      { sentence: 'She did it <span class="text-rose-400 line-through">with easy</span>. ✗', label: '✗ Adjective after preposition — wrong word form' },
+    ],
+    tip: 'After a preposition, always ask: <em>is this a noun?</em> Common noun forms: happy → happiness, easy → ease, strong → strength, free → freedom.',
+  },
+  {
+    q: 'III — Q10',
+    category: 'Gerunds After Specific Verbs',
+    borderClass: 'rule-border-orange',
+    badgeClass: 'bg-orange-500/20 text-orange-300',
+    wrong: 'play',
+    correct: 'playing',
+    fullCorrection: '"play" → "playing"',
+    explanation:
+      'A specific set of English verbs always takes a <strong>gerund (verb + -ing)</strong> as their object — never an infinitive (<em>to + verb</em>). ' +
+      'The verb <em>enjoy</em> is one of the most common. There\'s no grammatical "why" — these must be memorized as a category.',
+    examples: [
+      { sentence: 'I enjoy <span class="text-emerald-400 font-semibold">playing</span> tennis.', label: '✓ enjoy → gerund' },
+      { sentence: 'She finished <span class="text-emerald-400 font-semibold">writing</span> the report.', label: '✓ finish → gerund' },
+      { sentence: 'They kept <span class="text-emerald-400 font-semibold">talking</span> after class.', label: '✓ keep → gerund' },
+      { sentence: 'You should avoid <span class="text-emerald-400 font-semibold">making</span> errors.', label: '✓ avoid → gerund' },
+      { sentence: 'I enjoy <span class="text-rose-400 line-through">to play</span> tennis. ✗', label: '✗ enjoy never takes infinitive' },
+    ],
+    tip: '<strong>FAME</strong> verbs always take -ing: <em>Finish, Avoid, Mind, Enjoy</em>. Extended list: keep, consider, practice, suggest, recommend, imagine, miss, deny, risk.',
+  },
+];
+
+/* ─── Section IV wrong answers ─── */
+const sectionIVWrong = [
+  { q: 1,  yours: 'B', correct: 'A', note: 'Your answer was B; correct is A.' },
+  { q: 2,  yours: 'B', correct: 'C', note: 'Your answer was B; correct is C.' },
+  { q: 6,  yours: 'A', correct: 'C', note: 'Your answer was A; correct is C.' },
+  { q: 9,  yours: 'A', correct: 'B', note: 'Your answer was A; correct is B.' },
+];
+
+/* ─── Reading strategies ─── */
+const readingStrategies = [
+  {
+    title: 'Locate before you answer',
+    desc: 'For every reading question, physically find the sentence in the passage that contains the answer before choosing. Never answer from memory alone.',
+  },
+  {
+    title: 'Eliminate obviously wrong choices first',
+    desc: 'In MEXT-style reading, 2 of the 4 options are usually clearly wrong. Narrow down to 2, then compare carefully.',
+  },
+  {
+    title: 'Watch for answer traps',
+    desc: 'Wrong options often use words directly from the passage but change one key detail (the direction, the subject, or the scope). The passage says "most" — the trap says "all".',
+  },
+  {
+    title: 'Inference questions: stay close to the text',
+    desc: 'MEXT inference questions ask what is implied — not what you know about the world. The implied answer must be directly supported by the passage.',
+  },
+];
+---
+
+<Layout title="Mistakes Analysis" activeNav="mistakes">
+
+  <!-- ── HEADER ── -->
+  <section class="mb-10">
+    <p class="text-slate-500 text-sm font-medium tracking-widest uppercase mb-2">Mistake Analysis</p>
+    <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4">
+      Where the Points Went
+    </h1>
+    <div class="flex flex-wrap gap-3 mb-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl px-5 py-3 text-center">
+        <p class="text-slate-500 text-xs uppercase tracking-widest mb-0.5">Total Wrong</p>
+        <p class="text-3xl font-black text-rose-400">{wrongTotal}</p>
+        <p class="text-slate-500 text-xs">questions</p>
+      </div>
+      <div class="bg-slate-900 border border-rose-500/30 rounded-xl px-5 py-3 text-center">
+        <p class="text-slate-500 text-xs uppercase tracking-widest mb-0.5">Section III</p>
+        <p class="text-3xl font-black text-rose-400">7</p>
+        <p class="text-slate-500 text-xs">grammar errors</p>
+      </div>
+      <div class="bg-slate-900 border border-amber-500/30 rounded-xl px-5 py-3 text-center">
+        <p class="text-slate-500 text-xs uppercase tracking-widest mb-0.5">Section II</p>
+        <p class="text-3xl font-black text-amber-400">5</p>
+        <p class="text-slate-500 text-xs">grammar context</p>
+      </div>
+      <div class="bg-slate-900 border border-amber-500/30 rounded-xl px-5 py-3 text-center">
+        <p class="text-slate-500 text-xs uppercase tracking-widest mb-0.5">Section IV</p>
+        <p class="text-3xl font-black text-amber-400">4</p>
+        <p class="text-slate-500 text-xs">reading questions</p>
+      </div>
+    </div>
+    <p class="text-slate-400 text-sm leading-relaxed max-w-2xl">
+      Section III accounts for the largest single loss (14 points out of 32 lost total).
+      The 7 grammar errors map to only <strong class="text-slate-200">6 distinct rules</strong> — learning these 6 patterns is the highest-ROI study task.
+    </p>
+  </section>
+
+  <!-- ── SECTION III GRAMMAR RULES ── -->
+  <section class="mb-14" id="grammar-rules">
+    <h2 class="text-xl font-bold text-slate-200 mb-1 flex items-center gap-2">
+      <span class="w-1 h-5 rounded-full bg-rose-500 inline-block"></span>
+      Section III — Grammar Error Detection
+    </h2>
+    <p class="text-slate-400 text-sm mb-7">
+      You correctly identified errors in Q1, Q3, Q6. Below are the 7 you missed — each with the rule, examples, and a memory hook.
+    </p>
+
+    <div class="space-y-8">
+      {grammarErrors.map((e, i) => (
+        <div class={`bg-slate-900 rounded-xl p-6 ${e.borderClass}`}>
+          <!-- Header -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-3">
+              <span class="text-slate-500 font-mono text-xs">{e.q}</span>
+              <span class={`badge ${e.badgeClass}`}>{e.category}</span>
+            </div>
+            <div class="flex items-center gap-2 font-mono text-sm">
+              <code class="bg-rose-900/40 text-rose-300 px-2 py-0.5 rounded">{e.wrong}</code>
+              <span class="text-slate-500">→</span>
+              <code class="bg-emerald-900/40 text-emerald-300 px-2 py-0.5 rounded">{e.correct}</code>
+            </div>
+          </div>
+
+          <!-- Explanation -->
+          <p class="text-slate-300 text-sm leading-relaxed mb-5" set:html={e.explanation}></p>
+
+          <!-- Examples -->
+          <div class="bg-slate-950/60 rounded-lg p-4 mb-4">
+            <p class="text-slate-500 text-xs font-semibold uppercase tracking-widest mb-3">Examples</p>
+            <ul class="space-y-2">
+              {e.examples.map((ex) => (
+                <li class="flex gap-3 text-sm">
+                  <span class="text-slate-500 text-xs mt-0.5 flex-shrink-0 w-48 sm:w-auto">{ex.label}</span>
+                  <span class="text-slate-300" set:html={ex.sentence}></span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <!-- Memory tip -->
+          <div class="flex items-start gap-3 bg-slate-800/50 rounded-lg p-3">
+            <span class="text-yellow-400 flex-shrink-0 mt-0.5">◆</span>
+            <p class="text-slate-300 text-sm" set:html={`<strong class="text-yellow-300">Memory hook:</strong> ${e.tip}`}></p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- ── PATTERN SUMMARY ── -->
+  <section class="mb-14">
+    <div class="bg-slate-900 border border-violet-500/30 rounded-xl p-6">
+      <h3 class="text-violet-300 font-bold text-base mb-4">Section III — Pattern Summary at a Glance</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left border-b border-slate-800">
+              <th class="text-slate-500 font-semibold pb-2 pr-6">Question</th>
+              <th class="text-slate-500 font-semibold pb-2 pr-6">Wrong → Correct</th>
+              <th class="text-slate-500 font-semibold pb-2 pr-6">Category</th>
+              <th class="text-slate-500 font-semibold pb-2">Your Answer</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/60">
+            {grammarErrors.map((e) => (
+              <tr>
+                <td class="py-2.5 pr-6 font-mono text-slate-400 text-xs">{e.q}</td>
+                <td class="py-2.5 pr-6 font-mono text-xs">
+                  <span class="text-rose-400">{e.wrong}</span>
+                  <span class="text-slate-600 mx-1">→</span>
+                  <span class="text-emerald-400">{e.correct}</span>
+                </td>
+                <td class="py-2.5 pr-6">
+                  <span class={`badge ${e.badgeClass}`}>{e.category}</span>
+                </td>
+                <td class="py-2.5 text-slate-400 text-xs">Chose wrong error location</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SECTION II ── -->
+  <section class="mb-14" id="section-ii">
+    <h2 class="text-xl font-bold text-slate-200 mb-1 flex items-center gap-2">
+      <span class="w-1 h-5 rounded-full bg-amber-500 inline-block"></span>
+      Section II — Grammar in Context
+    </h2>
+    <p class="text-slate-400 text-sm mb-5">
+      5 wrong: Q2, Q6, Q7, Q9, Q10. Without the original questions I can't give per-item explanations,
+      but the correction keys and patterns below will help you review if you revisit the paper.
+    </p>
+    <div class="space-y-3">
+      {sectionIIWrong.map((w) => (
+        <div class="bg-slate-900 border border-amber-500/20 rounded-xl p-4 flex flex-wrap items-center gap-4">
+          <span class="font-mono text-slate-500 text-xs w-12">Q{w.q}</span>
+          <div class="flex items-center gap-2 font-mono text-sm">
+            <span class="text-rose-400 bg-rose-900/30 px-2 py-0.5 rounded text-xs">You: {w.yours}</span>
+            <span class="text-slate-600">→</span>
+            <span class="text-emerald-400 bg-emerald-900/30 px-2 py-0.5 rounded text-xs">Correct: {w.correct}</span>
+          </div>
+          <p class="text-slate-400 text-xs">{w.note}</p>
+        </div>
+      ))}
+    </div>
+    <div class="mt-5 bg-amber-900/10 border border-amber-500/20 rounded-xl p-5">
+      <p class="text-amber-300 font-semibold text-sm mb-2">Why reviewing Section III rules helps here too</p>
+      <p class="text-slate-400 text-sm leading-relaxed">
+        Section II tests the same grammar points as Section III, but in a multiple-choice sentence-level format
+        rather than error detection. The same 6 rule categories — verb forms, agreement, prepositions, word form,
+        such/so, and fixed expressions — are the most commonly tested grammar items in MEXT. Internalizing them
+        from the Section III analysis above will directly improve Section II performance.
+      </p>
+    </div>
+  </section>
+
+  <!-- ── SECTION IV ── -->
+  <section class="mb-14" id="section-iv">
+    <h2 class="text-xl font-bold text-slate-200 mb-1 flex items-center gap-2">
+      <span class="w-1 h-5 rounded-full bg-amber-500 inline-block"></span>
+      Section IV — Reading Comprehension
+    </h2>
+    <p class="text-slate-400 text-sm mb-5">
+      4 wrong: Q1, Q2, Q6, Q9. You answered 6/10 correctly, which is a reasonable base.
+      The strategies below target the most common reason readers choose the wrong option.
+    </p>
+    <div class="space-y-3 mb-6">
+      {sectionIVWrong.map((w) => (
+        <div class="bg-slate-900 border border-amber-500/20 rounded-xl p-4 flex flex-wrap items-center gap-4">
+          <span class="font-mono text-slate-500 text-xs w-12">Q{w.q}</span>
+          <div class="flex items-center gap-2 font-mono text-sm">
+            <span class="text-rose-400 bg-rose-900/30 px-2 py-0.5 rounded text-xs">You: {w.yours}</span>
+            <span class="text-slate-600">→</span>
+            <span class="text-emerald-400 bg-emerald-900/30 px-2 py-0.5 rounded text-xs">Correct: {w.correct}</span>
+          </div>
+          <p class="text-slate-400 text-xs">{w.note}</p>
+        </div>
+      ))}
+    </div>
+    <!-- Reading strategies -->
+    <h3 class="text-slate-300 font-semibold text-sm mb-4 uppercase tracking-widest">Reading Strategies</h3>
+    <div class="grid sm:grid-cols-2 gap-4">
+      {readingStrategies.map((s) => (
+        <div class="bg-slate-900 border border-sky-500/20 rounded-xl p-5 card-lift">
+          <p class="text-sky-300 font-semibold text-sm mb-2">{s.title}</p>
+          <p class="text-slate-400 text-sm leading-relaxed">{s.desc}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- ── FULL ANSWER COMPARISON ── -->
+  <section class="mb-14">
+    <h2 class="text-xl font-bold text-slate-200 mb-5 flex items-center gap-2">
+      <span class="w-1 h-5 rounded-full bg-slate-500 inline-block"></span>
+      Complete Answer Comparison
+    </h2>
+
+    <!-- Section I -->
+    <div class="mb-6">
+      <h3 class="text-emerald-400 font-bold text-sm uppercase tracking-widest mb-3">Section I — Vocabulary (20/20)</h3>
+      <div class="bg-slate-900 rounded-xl overflow-hidden border border-emerald-500/20">
+        <table class="w-full text-xs">
+          <thead>
+            <tr class="bg-emerald-900/20 text-left">
+              {[1,2,3,4,5,6,7,8,9,10].map(n => <th class="px-3 py-2 text-emerald-400 font-bold w-12 text-center">Q{n}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-slate-800">
+              {['B','A','C','B','D','A','A','B','D','A'].map(a => <td class="px-3 py-2 text-emerald-400 font-mono font-bold text-center">✓ {a}</td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Section II -->
+    <div class="mb-6">
+      <h3 class="text-amber-400 font-bold text-sm uppercase tracking-widest mb-3">Section II — Grammar (10/20) · 5 wrong</h3>
+      <div class="bg-slate-900 rounded-xl overflow-hidden border border-amber-500/20">
+        <table class="w-full text-xs">
+          <thead>
+            <tr class="bg-slate-800/50 text-left">
+              <th class="px-3 py-2 text-slate-500 font-semibold w-16">Q</th>
+              {[1,2,3,4,5,6,7,8,9,10].map(n => <th class="px-3 py-2 text-slate-500 font-semibold text-center">Q{n}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-slate-800">
+              <td class="px-3 py-2 text-slate-500 text-xs">Your</td>
+              {[
+                {a:'A',w:false},{a:'D',w:true},{a:'D',w:false},{a:'B',w:false},{a:'A',w:false},
+                {a:'A',w:true},{a:'B',w:true},{a:'A',w:false},{a:'A',w:true},{a:'A',w:true}
+              ].map(({a,w}) => (
+                <td class={`px-3 py-2 font-mono font-bold text-center ${w ? 'text-rose-400' : 'text-slate-400'}`}>{a}</td>
+              ))}
+            </tr>
+            <tr class="border-t border-slate-800">
+              <td class="px-3 py-2 text-slate-500 text-xs">Key</td>
+              {['A','B','D','B','A','C','C','A','D','B'].map(a => <td class="px-3 py-2 text-emerald-400 font-mono font-bold text-center">{a}</td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Section III -->
+    <div class="mb-6">
+      <h3 class="text-rose-400 font-bold text-sm uppercase tracking-widest mb-3">Section III — Error Detection (6/20) · 7 wrong</h3>
+      <div class="bg-slate-900 rounded-xl overflow-hidden border border-rose-500/20">
+        <table class="w-full text-xs">
+          <thead>
+            <tr class="bg-slate-800/50 text-left">
+              <th class="px-3 py-2 text-slate-500 font-semibold w-16">Q</th>
+              {[1,2,3,4,5,6,7,8,9,10].map(n => <th class="px-3 py-2 text-slate-500 font-semibold text-center">Q{n}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-slate-800">
+              <td class="px-3 py-2 text-slate-500 text-xs">Your</td>
+              {[
+                {a:'B',w:false},{a:'C',w:true},{a:'A',w:false},{a:'C',w:true},{a:'B',w:true},
+                {a:'D',w:false},{a:'C',w:true},{a:'C',w:true},{a:'B',w:true},{a:'C',w:true}
+              ].map(({a,w}) => (
+                <td class={`px-3 py-2 font-mono font-bold text-center ${w ? 'text-rose-400' : 'text-slate-400'}`}>{a}</td>
+              ))}
+            </tr>
+            <tr class="border-t border-slate-800">
+              <td class="px-3 py-2 text-slate-500 text-xs">Key</td>
+              {['B','D','A','B','C','D','D','B','C','B'].map(a => <td class="px-3 py-2 text-emerald-400 font-mono font-bold text-center">{a}</td>)}
+            </tr>
+            <tr class="border-t border-slate-800/60">
+              <td class="px-3 py-2 text-slate-500 text-xs">Error</td>
+              {[
+                'any→none','dress→ed','has cau…','have→has','wh→at wh',
+                '— ✓ —','meals→l','such→so','easy→ease','play→ing'
+              ].map((c, i) => (
+                <td class={`px-3 py-2 text-xs text-center font-mono ${[1,3,4,6,7,8,9].includes(i) ? 'text-violet-400' : 'text-slate-600'}`}>{c}</td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Section IV -->
+    <div class="mb-6">
+      <h3 class="text-amber-400 font-bold text-sm uppercase tracking-widest mb-3">Section IV — Reading (12/20) · 4 wrong</h3>
+      <div class="bg-slate-900 rounded-xl overflow-hidden border border-amber-500/20">
+        <table class="w-full text-xs">
+          <thead>
+            <tr class="bg-slate-800/50 text-left">
+              <th class="px-3 py-2 text-slate-500 font-semibold w-16">Q</th>
+              {[1,2,3,4,5,6,7,8,9,10].map(n => <th class="px-3 py-2 text-slate-500 font-semibold text-center">Q{n}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-slate-800">
+              <td class="px-3 py-2 text-slate-500 text-xs">Your</td>
+              {[
+                {a:'B',w:true},{a:'B',w:true},{a:'A',w:false},{a:'D',w:false},{a:'A',w:false},
+                {a:'A',w:true},{a:'A',w:false},{a:'C',w:false},{a:'A',w:true},{a:'D',w:false}
+              ].map(({a,w}) => (
+                <td class={`px-3 py-2 font-mono font-bold text-center ${w ? 'text-rose-400' : 'text-slate-400'}`}>{a}</td>
+              ))}
+            </tr>
+            <tr class="border-t border-slate-800">
+              <td class="px-3 py-2 text-slate-500 text-xs">Key</td>
+              {['A','C','A','D','A','C','A','C','B','D'].map(a => <td class="px-3 py-2 text-emerald-400 font-mono font-bold text-center">{a}</td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Section V -->
+    <div>
+      <h3 class="text-emerald-400 font-bold text-sm uppercase tracking-widest mb-3">Section V — Listening (20/20)</h3>
+      <div class="bg-slate-900 rounded-xl overflow-hidden border border-emerald-500/20">
+        <table class="w-full text-xs">
+          <thead>
+            <tr class="bg-emerald-900/20 text-left">
+              <th class="px-3 py-2 text-emerald-400 font-bold">Part</th>
+              {[1,2,3,4,5].map(n => <th class="px-3 py-2 text-emerald-400 font-bold text-center">Q{n}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-slate-800">
+              <td class="px-3 py-2 text-slate-500 text-xs">Part I</td>
+              {['D','A','D','B','B'].map(a => <td class="px-3 py-2 text-emerald-400 font-mono font-bold text-center">✓ {a}</td>)}
+            </tr>
+            <tr class="border-t border-slate-800">
+              <td class="px-3 py-2 text-slate-500 text-xs">Part II</td>
+              {['B','D','C','A','B'].map(a => <td class="px-3 py-2 text-emerald-400 font-mono font-bold text-center">✓ {a}</td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── NEXT STEPS ── -->
+  <section>
+    <h2 class="text-xl font-bold text-slate-200 mb-5 flex items-center gap-2">
+      <span class="w-1 h-5 rounded-full bg-violet-500 inline-block"></span>
+      Suggested Practice Plan
+    </h2>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div class="bg-slate-900 border border-violet-500/30 rounded-xl p-5">
+        <p class="text-violet-400 font-bold text-xs uppercase tracking-widest mb-2">Session 1 · Verb Forms</p>
+        <p class="text-slate-200 font-semibold mb-2">Participles &amp; Gerunds</p>
+        <ul class="text-slate-400 text-sm space-y-1">
+          <li>• Past vs present participle as adjective (III-Q2)</li>
+          <li>• Verbs that always take gerund: enjoy / finish / avoid / keep (III-Q10)</li>
+          <li>• Write 5 example sentences for each pattern</li>
+        </ul>
+      </div>
+      <div class="bg-slate-900 border border-sky-500/30 rounded-xl p-5">
+        <p class="text-sky-400 font-bold text-xs uppercase tracking-widest mb-2">Session 2 · Agreement &amp; Word Form</p>
+        <p class="text-slate-200 font-semibold mb-2">Singular Verbs &amp; Noun Forms</p>
+        <ul class="text-slate-400 text-sm space-y-1">
+          <li>• S-V agreement with intervening phrases (III-Q4)</li>
+          <li>• Adjective → noun transformations: easy/ease, strong/strength (III-Q9)</li>
+          <li>• 5 error-detection sentences for practice</li>
+        </ul>
+      </div>
+      <div class="bg-slate-900 border border-amber-500/30 rounded-xl p-5">
+        <p class="text-amber-400 font-bold text-xs uppercase tracking-widest mb-2">Session 3 · Prepositions</p>
+        <p class="text-slate-200 font-semibold mb-2">Verbs + Prepositions in Clauses</p>
+        <ul class="text-slate-400 text-sm space-y-1">
+          <li>• Relative clauses: which → at/for/on/in which (III-Q5)</li>
+          <li>• Phrasal verb directions: up vs down (III-Q6 — you got this right!)</li>
+          <li>• Flashcard set: 20 verb + preposition collocations</li>
+        </ul>
+      </div>
+      <div class="bg-slate-900 border border-pink-500/30 rounded-xl p-5">
+        <p class="text-pink-400 font-bold text-xs uppercase tracking-widest mb-2">Session 4 · Connectors &amp; Articles</p>
+        <p class="text-slate-200 font-semibold mb-2">Such/So &amp; Fixed Expressions</p>
+        <ul class="text-slate-400 text-sm space-y-1">
+          <li>• such vs so rule with 10 practice sentences (III-Q8)</li>
+          <li>• Fixed expressions: "have a meal", "make a decision", etc. (III-Q7)</li>
+          <li>• Then take a timed Section III practice from another year</li>
+        </ul>
+      </div>
+    </div>
+    <div class="mt-6 bg-slate-900 border border-violet-500/20 rounded-xl p-5">
+      <p class="text-violet-300 font-semibold mb-2">2e Learning tip</p>
+      <p class="text-slate-400 text-sm leading-relaxed">
+        Grammar rules stick faster when you connect them to a pattern you already understand — not by drilling isolated sentences.
+        For each rule, try to find a <strong class="text-slate-300">real example in something you're already reading</strong>
+        (a novel, a paper, a news article). Seeing the rule "in the wild" activates recognition much faster than flashcards alone.
+        Once you can <em>spot</em> the rule outside a test, you own it.
+      </p>
+    </div>
+  </section>
+
+</Layout>

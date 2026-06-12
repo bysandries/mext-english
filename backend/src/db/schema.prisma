@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../db/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SectionType {
+  VOCABULARY        // Section I
+  GRAMMAR           // Section II
+  ERROR_DETECTION   // Section III
+  CLOZE             // Section IV
+  READING           // Section V
+}
+
+model Exam {
+  id          Int       @id @default(autoincrement())
+  year        Int
+  studentType String    // "research", "college-of-technology", "specialized-training"
+  createdAt   DateTime  @default(now())
+
+  sections Section[]
+  sessions Session[]
+
+  @@unique([year, studentType])
+}
+
+model Section {
+  id      Int         @id @default(autoincrement())
+  examId  Int
+  label   String      // "I", "II", "III", "IV", "V_1", "V_2"
+  type    SectionType
+  passage String?     // paragraph text for CLOZE and READING
+
+  exam      Exam       @relation(fields: [examId], references: [id], onDelete: Cascade)
+  questions Question[]
+}
+
+model Question {
+  id        Int    @id @default(autoincrement())
+  sectionId Int
+  number    Int
+  text      String
+  optionA   String
+  optionB   String
+  optionC   String
+  optionD   String?
+  answer    String? // "A" | "B" | "C" | "D" — null until answer key is imported
+
+  section Section  @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  answers Answer[]
+}
+
+model Session {
+  id        Int       @id @default(autoincrement())
+  examId    Int
+  startedAt DateTime  @default(now())
+  endedAt   DateTime?
+  score     Float?    // percentage 0–100
+
+  exam    Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  answers Answer[]
+}
+
+model Answer {
+  id         Int     @id @default(autoincrement())
+  sessionId  Int
+  questionId Int
+  selected   String  // "A" | "B" | "C" | "D"
+  isCorrect  Boolean
+
+  session  Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, questionId])
+}

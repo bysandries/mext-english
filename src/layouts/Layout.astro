@@ -1,0 +1,77 @@
+---
+interface Props {
+  title: string;
+  activeNav?: 'dashboard' | 'mistakes';
+}
+const { title, activeNav } = Astro.props;
+---
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} · MEXT 2014 English Review</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              slate: {
+                950: '#020617',
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      body { background-color: #020617; color: #f1f5f9; }
+      .progress-fill { transition: width 1s ease-out; }
+      .card-lift { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+      .card-lift:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(139,92,246,0.18); }
+      .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 9999px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+      .glow-emerald { box-shadow: 0 0 24px rgba(52,211,153,0.12); }
+      .glow-rose { box-shadow: 0 0 24px rgba(251,113,133,0.15); }
+      .rule-border-violet { border-left: 4px solid #8b5cf6; }
+      .rule-border-sky { border-left: 4px solid #38bdf8; }
+      .rule-border-amber { border-left: 4px solid #fbbf24; }
+      .rule-border-rose { border-left: 4px solid #fb7185; }
+      .rule-border-emerald { border-left: 4px solid #34d399; }
+      .rule-border-pink { border-left: 4px solid #f472b6; }
+      .rule-border-orange { border-left: 4px solid #fb923c; }
+      code { font-family: 'SFMono-Regular', 'Consolas', 'Liberation Mono', monospace; }
+    </style>
+  </head>
+  <body class="text-slate-100 min-h-screen font-sans antialiased">
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur border-b border-slate-800">
+      <div class="max-w-5xl mx-auto px-5 py-3 flex items-center justify-between">
+        <a href="/" class="flex items-center gap-2">
+          <span class="text-violet-400 font-bold text-base tracking-tight">MEXT 2014</span>
+          <span class="text-slate-600 text-sm hidden sm:inline">English Review</span>
+        </a>
+        <div class="flex gap-1">
+          <a href="/"
+            class={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${activeNav === 'dashboard' ? 'bg-violet-500/20 text-violet-300' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}>
+            Dashboard
+          </a>
+          <a href="/mistakes"
+            class={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${activeNav === 'mistakes' ? 'bg-rose-500/20 text-rose-300' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}>
+            Mistakes
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-5 py-10">
+      <slot />
+    </main>
+
+    <footer class="max-w-5xl mx-auto px-5 py-8 mt-8 border-t border-slate-800">
+      <p class="text-slate-600 text-sm text-center">
+        MEXT 2014 — Undergraduate & Research Track &nbsp;·&nbsp; Strengths-first review
+      </p>
+    </footer>
+  </body>
+</html>
