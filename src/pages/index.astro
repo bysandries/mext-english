@@ -41,15 +41,36 @@ const base = import.meta.env.BASE_URL;
 
 <script is:inline define:vars={{ baseUrl: base }}>
   document.addEventListener('DOMContentLoaded', () => {
-    const allStr = localStorage.getItem('mext_all_results');
     const basePath = (baseUrl ?? '').replace(/\/$/, '');
-    if (!allStr || Object.keys(JSON.parse(allStr)).length === 0) {
+    let allStr = localStorage.getItem('mext_all_results');
+    
+    // Migrate from mext_last_result if mext_all_results is missing or corrupted
+    if (!allStr) {
+      try {
+        const lastStr = localStorage.getItem('mext_last_result');
+        if (lastStr) {
+          const last = JSON.parse(lastStr);
+          if (last && last.examId) {
+            allStr = JSON.stringify({ [last.examId]: last });
+            localStorage.setItem('mext_all_results', allStr);
+          }
+        }
+      } catch(e) {}
+    }
+
+    let all = {};
+    try {
+      if (allStr) all = JSON.parse(allStr);
+    } catch(e) {
+      console.error('Failed to parse all results', e);
+    }
+
+    if (Object.keys(all).length === 0) {
       document.getElementById('empty-dashboard').classList.remove('hidden');
       return;
     }
 
     try {
-      const all = JSON.parse(allStr);
       const exams = Object.values(all).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
       
       document.getElementById('populated-dashboard').classList.remove('hidden');

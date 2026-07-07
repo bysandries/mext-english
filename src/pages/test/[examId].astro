@@ -253,13 +253,16 @@ const STORAGE_KEY = `mext_test_${exam.examId}`;
     // Store result + clear test state
     localStorage.setItem('mext_last_result', JSON.stringify(resultObj));
     
+    let all = {};
     try {
       const allStr = localStorage.getItem('mext_all_results');
-      const all = allStr ? JSON.parse(allStr) : {};
-      // Update with latest score for this exam
-      all[examMeta.examId] = resultObj;
-      localStorage.setItem('mext_all_results', JSON.stringify(all));
-    } catch(e) {}
+      if (allStr) all = JSON.parse(allStr);
+    } catch(e) {
+      console.error('Resetting corrupted all_results');
+    }
+    // Update with latest score for this exam
+    all[examMeta.examId] = resultObj;
+    localStorage.setItem('mext_all_results', JSON.stringify(all));
     localStorage.removeItem(STORAGE_KEY);
 
     const basePath = (baseUrl ?? '').replace(/\/$/, '');
