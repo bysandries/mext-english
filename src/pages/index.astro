@@ -46,25 +46,25 @@ const base = import.meta.env.BASE_URL;
     function renderDashboard() {
       let allStr = localStorage.getItem('mext_all_results');
       
-      // Migrate from mext_last_result if mext_all_results is missing or corrupted
-      if (!allStr || allStr === '{}') {
-        try {
-          const lastStr = localStorage.getItem('mext_last_result');
-          if (lastStr) {
-            const last = JSON.parse(lastStr);
-            if (last && last.examId) {
-              allStr = JSON.stringify({ [last.examId]: last });
-              localStorage.setItem('mext_all_results', allStr);
-            }
-          }
-        } catch(e) {}
-      }
-
       let all = {};
       try {
         if (allStr) all = JSON.parse(allStr);
       } catch(e) {
         console.error('Failed to parse all results', e);
+      }
+
+      // Migrate from mext_last_result if mext_all_results is empty or corrupted
+      if (Object.keys(all).length === 0) {
+        try {
+          const lastStr = localStorage.getItem('mext_last_result');
+          if (lastStr) {
+            const last = JSON.parse(lastStr);
+            if (last && last.examId) {
+              all[last.examId] = last;
+              localStorage.setItem('mext_all_results', JSON.stringify(all));
+            }
+          }
+        } catch(e) {}
       }
 
       const emptyDash = document.getElementById('empty-dashboard');
