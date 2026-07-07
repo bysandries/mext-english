@@ -241,15 +241,25 @@ const STORAGE_KEY = `mext_test_${exam.examId}`;
 
     const score = totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
 
-    // Store result + clear test state
-    localStorage.setItem('mext_last_result', JSON.stringify({
+    const resultObj = {
       examId:      examMeta.examId,
       year:        examMeta.year,
       studentType: examMeta.studentType,
       score,
       bySection,
       answers,
-    }));
+      date:        new Date().toISOString()
+    };
+    // Store result + clear test state
+    localStorage.setItem('mext_last_result', JSON.stringify(resultObj));
+    
+    try {
+      const allStr = localStorage.getItem('mext_all_results');
+      const all = allStr ? JSON.parse(allStr) : {};
+      // Update with latest score for this exam
+      all[examMeta.examId] = resultObj;
+      localStorage.setItem('mext_all_results', JSON.stringify(all));
+    } catch(e) {}
     localStorage.removeItem(STORAGE_KEY);
 
     const base = (window.__astro_base ?? '').replace(/\/$/, '');

@@ -41,6 +41,7 @@ const exams = loadAllExams()
               ? <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full">answer key</span>
               : <span class="text-xs bg-slate-800 text-slate-500 px-2 py-0.5 rounded-full">no answer key</span>
             }
+            <span class="exam-score-badge hidden text-xs font-bold px-2 py-0.5 rounded-full" data-exam-id={exam.examId}></span>
           </div>
           <p class="text-slate-600 text-xs mt-1">{exam.sectionCount} sections · 60 min</p>
         </div>
@@ -70,3 +71,28 @@ const exams = loadAllExams()
     ))}
   </div>
 </Layout>
+
+<script is:inline>
+  document.addEventListener('DOMContentLoaded', () => {
+    try {
+      const allStr = localStorage.getItem('mext_all_results');
+      if (allStr) {
+        const all = JSON.parse(allStr);
+        document.querySelectorAll('.exam-score-badge').forEach(badge => {
+          const examId = badge.dataset.examId;
+          const res = all[examId];
+          if (res && res.score !== undefined) {
+            badge.textContent = `Score: ${res.score}%`;
+            badge.classList.remove('hidden');
+            if (res.score >= 90) badge.classList.add('bg-emerald-500/20', 'text-emerald-400');
+            else if (res.score >= 70) badge.classList.add('bg-indigo-500/20', 'text-indigo-400');
+            else if (res.score >= 50) badge.classList.add('bg-amber-500/20', 'text-amber-400');
+            else badge.classList.add('bg-rose-500/20', 'text-rose-400');
+          }
+        });
+      }
+    } catch(e) {
+      console.error('Failed to load scores', e);
+    }
+  });
+</script>

@@ -37,6 +37,7 @@ function fillClozePassage(passage: string, questions: any[], key: Record<string,
 const base = import.meta.env.BASE_URL;
 const totalQuestions = exam.sections.reduce((n, s) => n + s.questions.length, 0);
 const serializedAnswerKey = JSON.stringify(answerKey ?? {});
+const examId = exam.examId;
 ---
 
 <Layout title={`Practice — ${exam.year}`} activeNav="practice">
@@ -129,10 +130,11 @@ const serializedAnswerKey = JSON.stringify(answerKey ?? {});
   ))}
 </Layout>
 
-<script is:inline define:vars={{ answerKeyJSON: serializedAnswerKey, totalQuestions }}>
+<script is:inline define:vars={{ answerKeyJSON: serializedAnswerKey, totalQuestions, examId }}>
   const answerKey = JSON.parse(answerKeyJSON);
   const hasKey = Object.keys(answerKey).length > 0;
-  const userAnswers = {};
+  const STORAGE_KEY = `mext_practice_${examId}`;
+  const userAnswers = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; } })();
 
   // ── Section navigation ──────────────────────────────────
   function showSection(label) {
@@ -207,8 +209,22 @@ const serializedAnswerKey = JSON.stringify(answerKey ?? {});
         }
 
         if (!alreadyAnswered) updateProgress();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userAnswers));
       });
     });
+  });
+
+  // Restore saved answers on load
+  Object.entries(userAnswers).forEach(([qId, selected]) => {
+    const block = document.querySelector(`.question-block[data-question-id="${qId}"]`);
+    if (block) {
+      const btn = block.querySelector(`[data-option="${selected}"]`);
+      if (btn && !btn.disabled) {
+        // Temporarily clear from userAnswers so click doesn't think it's already answered if we want progress to update
+        delete userAnswers[qId];
+        btn.click();
+      }
+    }
   });
 
   // ── Score summary ────────────────────────────────────────
@@ -270,6 +286,7 @@ const serializedAnswerKey = JSON.stringify(answerKey ?? {});
   document.getElementById('score-btn-bottom')?.addEventListener('click', showScore);
   document.getElementById('clear-btn').addEventListener('click', () => {
     if (!confirm('Clear all your answers and start over?')) return;
+    localStorage.removeItem(STORAGE_KEY);
     window.location.reload();
   });
 </script>
