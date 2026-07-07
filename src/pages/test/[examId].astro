@@ -108,7 +108,7 @@ const STORAGE_KEY = `mext_test_${exam.examId}`;
   ))}
 </Layout>
 
-<script is:inline define:vars={{ examJSON: serializedExam, answerKeyJSON: serializedAnswerKey, STORAGE_KEY, totalQuestions }}>
+<script is:inline define:vars={{ examJSON: serializedExam, answerKeyJSON: serializedAnswerKey, STORAGE_KEY, totalQuestions, baseUrl: base }}>
   const examMeta   = JSON.parse(examJSON);
   const answerKey  = JSON.parse(answerKeyJSON);
   const userAnswers = {};
@@ -262,8 +262,8 @@ const STORAGE_KEY = `mext_test_${exam.examId}`;
     } catch(e) {}
     localStorage.removeItem(STORAGE_KEY);
 
-    const base = (window.__astro_base ?? '').replace(/\/$/, '');
-    window.location.href = `${base}/results`;
+    const basePath = (baseUrl ?? '').replace(/\/$/, '');
+    window.location.href = `${basePath}/results`;
   }
 
   document.getElementById('submit-btn')?.addEventListener('click', () => {

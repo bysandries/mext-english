@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+const base = import.meta.env.BASE_URL;
 ---
 
 <Layout title="Test Results" activeNav="practice">
@@ -11,7 +12,7 @@ import Layout from '../layouts/Layout.astro';
   <div id="results" class="hidden max-w-lg mx-auto space-y-8"></div>
 </Layout>
 
-<script is:inline>
+<script is:inline define:vars={{ baseUrl: base }}>
   const SECTION_NAMES = {
     I:'Section I — Vocabulary', II:'Section II — Grammar',
     III:'Section III — Error Detection', IV:'Section IV — Cloze',
@@ -71,14 +72,14 @@ import Layout from '../layouts/Layout.astro';
     html += `</div>`;
 
     // Action buttons
-    const base = (window.__astro_base ?? '').replace(/\/$/, '');
+    const basePath = (baseUrl ?? '').replace(/\/$/, '');
     html += `
       <div class="flex gap-3 pt-2">
-        <a href="${base}/test/${result.examId}"
+        <a href="${basePath}/test/${result.examId}"
            class="flex-1 text-center bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2 rounded-lg transition-colors text-sm">
           Try Again
         </a>
-        <a href="${base}/practice"
+        <a href="${basePath}/practice"
            class="flex-1 text-center border border-slate-600 hover:border-slate-400 text-slate-300 font-medium py-2 rounded-lg transition-colors text-sm">
           All Exams
         </a>
