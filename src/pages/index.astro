@@ -42,81 +42,100 @@ const base = import.meta.env.BASE_URL;
 <script is:inline define:vars={{ baseUrl: base }}>
   document.addEventListener('DOMContentLoaded', () => {
     const basePath = (baseUrl ?? '').replace(/\/$/, '');
-    let allStr = localStorage.getItem('mext_all_results');
-    
-    // Migrate from mext_last_result if mext_all_results is missing or corrupted
-    if (!allStr) {
-      try {
-        const lastStr = localStorage.getItem('mext_last_result');
-        if (lastStr) {
-          const last = JSON.parse(lastStr);
-          if (last && last.examId) {
-            allStr = JSON.stringify({ [last.examId]: last });
-            localStorage.setItem('mext_all_results', allStr);
-          }
-        }
-      } catch(e) {}
-    }
 
-    let all = {};
-    try {
-      if (allStr) all = JSON.parse(allStr);
-    } catch(e) {
-      console.error('Failed to parse all results', e);
-    }
-
-    if (Object.keys(all).length === 0) {
-      document.getElementById('empty-dashboard').classList.remove('hidden');
-      return;
-    }
-
-    try {
-      const exams = Object.values(all).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+    function renderDashboard() {
+      let allStr = localStorage.getItem('mext_all_results');
       
-      document.getElementById('populated-dashboard').classList.remove('hidden');
+      // Migrate from mext_last_result if mext_all_results is missing or corrupted
+      if (!allStr || allStr === '{}') {
+        try {
+          const lastStr = localStorage.getItem('mext_last_result');
+          if (lastStr) {
+            const last = JSON.parse(lastStr);
+            if (last && last.examId) {
+              allStr = JSON.stringify({ [last.examId]: last });
+              localStorage.setItem('mext_all_results', allStr);
+            }
+          }
+        } catch(e) {}
+      }
 
-      // Calculate stats
-      const totalTaken = exams.length;
-      const scores = exams.filter(e => e.score !== undefined).map(e => e.score);
-      const avgScore = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : 0;
-      const bestScore = scores.length ? Math.max(...scores) : 0;
+      let all = {};
+      try {
+        if (allStr) all = JSON.parse(allStr);
+      } catch(e) {
+        console.error('Failed to parse all results', e);
+      }
 
-      document.getElementById('stats-container').innerHTML = `
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl px-6 py-5 text-center">
-          <p class="text-slate-500 text-xs uppercase tracking-widest mb-1">Exams Taken</p>
-          <p class="text-4xl font-black text-white">${totalTaken}</p>
-        </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl px-6 py-5 text-center">
-          <p class="text-slate-500 text-xs uppercase tracking-widest mb-1">Average Score</p>
-          <p class="text-4xl font-black ${avgScore >= 70 ? 'text-emerald-400' : avgScore >= 50 ? 'text-amber-400' : 'text-rose-400'}">${avgScore}%</p>
-        </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl px-6 py-5 text-center">
-          <p class="text-slate-500 text-xs uppercase tracking-widest mb-1">Best Score</p>
-          <p class="text-4xl font-black text-indigo-400">${bestScore}%</p>
-        </div>
-      `;
+      const emptyDash = document.getElementById('empty-dashboard');
+      const popDash = document.getElementById('populated-dashboard');
 
-      document.getElementById('recent-results').innerHTML = exams.map(exam => {
-        const color = exam.score >= 70 ? 'text-emerald-400 bg-emerald-500/10' : exam.score >= 50 ? 'text-amber-400 bg-amber-500/10' : 'text-rose-400 bg-rose-500/10';
-        return \`
-          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-3">
-                <p class="text-xl font-bold text-slate-100">\${exam.year}</p>
-                <p class="text-slate-400 text-sm">\${exam.studentType}</p>
-              </div>
-              <p class="text-slate-500 text-xs mt-1">Taken on \${new Date(exam.date).toLocaleDateString()}</p>
-            </div>
-            <div class="flex items-center gap-4 shrink-0">
-              <span class="px-3 py-1 rounded-full font-bold \${color}">\${exam.score}%</span>
-              <a href="\${basePath}/review/\${exam.examId}" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition-colors">Review</a>
-            </div>
+      if (Object.keys(all).length === 0) {
+        emptyDash.classList.remove('hidden');
+        popDash.classList.add('hidden');
+        return;
+      }
+
+      try {
+        const exams = Object.values(all).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+        
+        popDash.classList.remove('hidden');
+        emptyDash.classList.add('hidden');
+
+        // Calculate stats
+        const totalTaken = exams.length;
+        const scores = exams.filter(e => e.score !== undefined).map(e => e.score);
+        const avgScore = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : 0;
+        const bestScore = scores.length ? Math.max(...scores) : 0;
+
+        document.getElementById('stats-container').innerHTML = `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl px-6 py-5 text-center">
+            <p class="text-slate-500 text-xs uppercase tracking-widest mb-1">Exams Taken</p>
+            <p class="text-4xl font-black text-white">${totalTaken}</p>
           </div>
-        \`;
-      }).join('');
-    } catch (e) {
-      console.error('Failed to parse results', e);
-      document.getElementById('empty-dashboard').classList.remove('hidden');
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl px-6 py-5 text-center">
+            <p class="text-slate-500 text-xs uppercase tracking-widest mb-1">Average Score</p>
+            <p class="text-4xl font-black ${avgScore >= 70 ? 'text-emerald-400' : avgScore >= 50 ? 'text-amber-400' : 'text-rose-400'}">${avgScore}%</p>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl px-6 py-5 text-center">
+            <p class="text-slate-500 text-xs uppercase tracking-widest mb-1">Best Score</p>
+            <p class="text-4xl font-black text-indigo-400">${bestScore}%</p>
+          </div>
+        `;
+
+        document.getElementById('recent-results').innerHTML = exams.map(exam => {
+          const color = exam.score >= 70 ? 'text-emerald-400 bg-emerald-500/10' : exam.score >= 50 ? 'text-amber-400 bg-amber-500/10' : 'text-rose-400 bg-rose-500/10';
+          return \`
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-3">
+                  <p class="text-xl font-bold text-slate-100">\${exam.year}</p>
+                  <p class="text-slate-400 text-sm">\${exam.studentType}</p>
+                </div>
+                <p class="text-slate-500 text-xs mt-1">Taken on \${new Date(exam.date).toLocaleDateString()}</p>
+              </div>
+              <div class="flex items-center gap-4 shrink-0">
+                <span class="px-3 py-1 rounded-full font-bold \${color}">\${exam.score}%</span>
+                <a href="\${basePath}/review/\${exam.examId}" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition-colors">Review</a>
+              </div>
+            </div>
+          \`;
+        }).join('');
+      } catch (e) {
+        console.error('Failed to render results', e);
+        emptyDash.classList.remove('hidden');
+        popDash.classList.add('hidden');
+      }
     }
+
+    // Initial render
+    renderDashboard();
+
+    // Listen for updates from other tabs (e.g. finishing a test in another tab)
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'mext_all_results' || e.key === 'mext_last_result') {
+        renderDashboard();
+      }
+    });
   });
 </script>
