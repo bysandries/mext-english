@@ -1,393 +1,101 @@
 ---
 import Layout from '../layouts/Layout.astro';
-
 const base = import.meta.env.BASE_URL;
-const sections = [
-  {
-    id: 'I',
-    label: 'Section I',
-    name: 'Vocabulary & Fill-in-the-Blank',
-    pts: 20,
-    maxPts: 20,
-    correct: 10,
-    total: 10,
-    pct: 100,
-    status: 'mastered',
-    wrong: [],
-    note: 'Perfect score — all 10 correct.',
-  },
-  {
-    id: 'II',
-    label: 'Section II',
-    name: 'Grammar in Context',
-    pts: 10,
-    maxPts: 20,
-    correct: 5,
-    total: 10,
-    pct: 50,
-    status: 'review',
-    wrong: [2, 6, 7, 9, 10],
-    note: 'Q2, Q6, Q7, Q9, Q10 wrong. Grammar patterns in context.',
-  },
-  {
-    id: 'III',
-    label: 'Section III',
-    name: 'Grammar Error Detection',
-    pts: 6,
-    maxPts: 20,
-    correct: 3,
-    total: 10,
-    pct: 30,
-    status: 'focus',
-    wrong: [2, 4, 5, 7, 8, 9, 10],
-    note: '7 of 10 errors missed. This is the primary gap.',
-  },
-  {
-    id: 'IV',
-    label: 'Section IV',
-    name: 'Reading Comprehension',
-    pts: 12,
-    maxPts: 20,
-    correct: 6,
-    total: 10,
-    pct: 60,
-    status: 'review',
-    wrong: [1, 2, 6, 9],
-    note: 'Q1, Q2, Q6, Q9 wrong. Mostly inference & detail questions.',
-  },
-  {
-    id: 'V-1',
-    label: 'Section V — Part I',
-    name: 'Listening Comprehension I',
-    pts: 10,
-    maxPts: 10,
-    correct: 5,
-    total: 5,
-    pct: 100,
-    status: 'mastered',
-    wrong: [],
-    note: 'Perfect score — all 5 correct.',
-  },
-  {
-    id: 'V-2',
-    label: 'Section V — Part II',
-    name: 'Listening Comprehension II',
-    pts: 10,
-    maxPts: 10,
-    correct: 5,
-    total: 5,
-    pct: 100,
-    status: 'mastered',
-    wrong: [],
-    note: 'Perfect score — all 5 correct.',
-  },
-];
-
-const totalPts = sections.reduce((s, x) => s + x.pts, 0);
-const totalMax = sections.reduce((s, x) => s + x.maxPts, 0);
-const totalPct = Math.round((totalPts / totalMax) * 100);
-
-const statusMeta: Record<string, { label: string; bg: string; text: string; bar: string; border: string }> = {
-  mastered: {
-    label: 'MASTERED',
-    bg: 'bg-emerald-500/10',
-    text: 'text-emerald-400',
-    bar: 'bg-emerald-500',
-    border: 'border-emerald-500/30',
-  },
-  review: {
-    label: 'REVIEW',
-    bg: 'bg-amber-500/10',
-    text: 'text-amber-400',
-    bar: 'bg-amber-500',
-    border: 'border-amber-500/30',
-  },
-  focus: {
-    label: 'FOCUS',
-    bg: 'bg-rose-500/10',
-    text: 'text-rose-400',
-    bar: 'bg-rose-500',
-    border: 'border-rose-500/30',
-  },
-};
-
-const errorPatterns = [
-  {
-    category: 'Verb & Participle Forms',
-    count: 2,
-    color: 'violet',
-    icon: '⟳',
-    errors: ['dressing → dressed (Q III-2)', 'play → playing (Q III-10)'],
-    rule: 'Past participle for states; gerund (-ing) after specific verbs',
-  },
-  {
-    category: 'Subject-Verb Agreement',
-    count: 1,
-    color: 'sky',
-    icon: '≡',
-    errors: ['have → has (Q III-4)'],
-    rule: 'Singular subject → has / does / is (even across long phrases)',
-  },
-  {
-    category: 'Prepositions in Clauses',
-    count: 1,
-    color: 'amber',
-    icon: '→',
-    errors: ['which → at which (Q III-5)'],
-    rule: 'Keep the verb\'s preposition in relative clauses: arrive AT',
-  },
-  {
-    category: 'Such vs So',
-    count: 1,
-    color: 'pink',
-    icon: '≈',
-    errors: ['such → so (Q III-8)'],
-    rule: 'so + adjective alone; such + (a) adjective + noun',
-  },
-  {
-    category: 'Word Form (Noun/Adj)',
-    count: 1,
-    color: 'rose',
-    icon: 'N',
-    errors: ['easy → ease (Q III-9)'],
-    rule: 'After prepositions, always use a noun form',
-  },
-  {
-    category: 'Noun Number',
-    count: 1,
-    color: 'emerald',
-    icon: '#',
-    errors: ['meals → meal (Q III-7)'],
-    rule: 'Fixed expressions often require the singular: "have a meal"',
-  },
-];
-
-const colorMap: Record<string, { badge: string; border: string; dot: string }> = {
-  violet: { badge: 'bg-violet-500/20 text-violet-300', border: 'border-violet-500/40', dot: 'bg-violet-400' },
-  sky:    { badge: 'bg-sky-500/20 text-sky-300',       border: 'border-sky-500/40',    dot: 'bg-sky-400' },
-  amber:  { badge: 'bg-amber-500/20 text-amber-300',   border: 'border-amber-500/40',  dot: 'bg-amber-400' },
-  pink:   { badge: 'bg-pink-500/20 text-pink-300',     border: 'border-pink-500/40',   dot: 'bg-pink-400' },
-  rose:   { badge: 'bg-rose-500/20 text-rose-300',     border: 'border-rose-500/40',   dot: 'bg-rose-400' },
-  emerald:{ badge: 'bg-emerald-500/20 text-emerald-300', border: 'border-emerald-500/40', dot: 'bg-emerald-400' },
-};
 ---
 
 <Layout title="Dashboard" activeNav="dashboard">
-
-  <!-- ── HERO ── -->
-  <section class="mb-12">
-    <p class="text-slate-500 text-sm font-medium tracking-widest uppercase mb-2">
-      MEXT 2014 · Undergraduate &amp; Research Track
-    </p>
-    <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4">
-      Your Results
-    </h1>
-    <div class="flex flex-wrap items-end gap-4 mb-6">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl px-8 py-6 text-center min-w-[140px]">
-        <p class="text-slate-500 text-xs uppercase tracking-widest mb-1">Total Score</p>
-        <p class="text-5xl font-black text-white">{totalPts}</p>
-        <p class="text-slate-400 text-sm mt-1">out of {totalMax}</p>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl px-8 py-6 text-center min-w-[140px]">
-        <p class="text-slate-500 text-xs uppercase tracking-widest mb-1">Percentage</p>
-        <p class={`text-5xl font-black ${totalPct >= 70 ? 'text-amber-400' : 'text-rose-400'}`}>{totalPct}%</p>
-        <p class="text-slate-400 text-sm mt-1">passing is ~60%</p>
-      </div>
-      <div class="bg-emerald-900/30 border border-emerald-500/30 rounded-2xl px-8 py-6 min-w-[240px] glow-emerald">
-        <p class="text-emerald-400 text-xs uppercase tracking-widest font-bold mb-1">Key Strength</p>
-        <p class="text-white font-semibold">Vocabulary &amp; Listening</p>
-        <p class="text-emerald-300 text-sm mt-1">40 / 40 points — zero errors</p>
-      </div>
-      <div class="bg-rose-900/20 border border-rose-500/30 rounded-2xl px-8 py-6 min-w-[240px] glow-rose">
-        <p class="text-rose-400 text-xs uppercase tracking-widest font-bold mb-1">Primary Gap</p>
-        <p class="text-white font-semibold">Grammar Error Detection</p>
-        <p class="text-rose-300 text-sm mt-1">Section III — 7 of 10 missed</p>
-      </div>
+  <div id="empty-dashboard" class="hidden text-center py-20">
+    <div class="w-20 h-20 bg-indigo-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
+      <svg class="w-10 h-10 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+      </svg>
     </div>
-    <p class="text-slate-400 text-base leading-relaxed max-w-2xl">
-      Your listening and vocabulary foundations are solid — no guesswork, no gaps there.
-      The score drops sharply in grammar error detection (Section III),
-      which is exactly where targeted review pays off most.
-    </p>
-  </section>
+    <h1 class="text-4xl font-extrabold tracking-tight mb-4">Welcome to MEXT English Review</h1>
+    <p class="text-slate-400 text-lg mb-8 max-w-lg mx-auto">Track your progress, analyze your mistakes, and master the grammar patterns tested on the MEXT exam. You haven't taken any exams yet.</p>
+    <a href={`${base}practice`} class="inline-block bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-8 rounded-xl transition-colors">
+      Browse Exam Library
+    </a>
+  </div>
 
-  <!-- ── SECTION BREAKDOWN ── -->
-  <section class="mb-12">
-    <h2 class="text-xl font-bold text-slate-200 mb-5 flex items-center gap-2">
-      <span class="w-1 h-5 rounded-full bg-violet-500 inline-block"></span>
-      Section-by-Section Breakdown
-    </h2>
-    <div class="space-y-3">
-      {sections.map((s) => {
-        const m = statusMeta[s.status];
-        return (
-          <div class={`bg-slate-900 border ${m.border} rounded-xl p-5`}>
-            <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
-              <div>
-                <span class="text-slate-500 text-xs font-semibold uppercase tracking-widest">{s.label}</span>
-                <p class="text-slate-100 font-semibold mt-0.5">{s.name}</p>
-                <p class="text-slate-500 text-xs mt-1">{s.note}</p>
-              </div>
-              <div class="flex items-center gap-3 flex-shrink-0">
-                <span class={`badge ${m.bg} ${m.text}`}>{m.label}</span>
-                <span class={`text-2xl font-black ${m.text}`}>{s.pts}<span class="text-slate-600 text-base font-normal">/{s.maxPts}</span></span>
-              </div>
-            </div>
-            <!-- Progress bar -->
-            <div class="h-2.5 bg-slate-800 rounded-full overflow-hidden">
-              <div
-                class={`h-full rounded-full progress-fill ${m.bar}`}
-                style={`width: ${s.pct}%`}
-              ></div>
-            </div>
-            {s.wrong.length > 0 && (
-              <div class="mt-3 flex flex-wrap gap-1.5">
-                <span class="text-slate-600 text-xs mr-1 self-center">Wrong:</span>
-                {s.wrong.map((q) => (
-                  <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded-md font-mono">Q{q}</span>
-                ))}
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  </section>
+  <div id="populated-dashboard" class="hidden">
+    <section class="mb-10">
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4">Your Dashboard</h1>
+      <p class="text-slate-400 text-base">Here is your overall progress across all MEXT exams.</p>
+    </section>
 
-  <!-- ── STRENGTH SPOTLIGHT ── -->
-  <section class="mb-12">
-    <h2 class="text-xl font-bold text-slate-200 mb-5 flex items-center gap-2">
-      <span class="w-1 h-5 rounded-full bg-emerald-500 inline-block"></span>
-      Strength Spotlight
-    </h2>
-    <div class="grid sm:grid-cols-3 gap-4">
-      <div class="bg-emerald-900/20 border border-emerald-500/30 rounded-xl p-5 glow-emerald">
-        <p class="text-emerald-400 text-xs font-bold uppercase tracking-widest mb-2">Section I</p>
-        <p class="text-white text-2xl font-black mb-1">20 / 20</p>
-        <p class="text-emerald-200 font-semibold mb-1">Vocabulary</p>
-        <p class="text-slate-400 text-sm">All 10 fill-in-blank questions correct. Strong active vocabulary.</p>
-      </div>
-      <div class="bg-emerald-900/20 border border-emerald-500/30 rounded-xl p-5 glow-emerald">
-        <p class="text-emerald-400 text-xs font-bold uppercase tracking-widest mb-2">Section V — Part I</p>
-        <p class="text-white text-2xl font-black mb-1">10 / 10</p>
-        <p class="text-emerald-200 font-semibold mb-1">Listening I</p>
-        <p class="text-slate-400 text-sm">All 5 listening comprehension questions correct.</p>
-      </div>
-      <div class="bg-emerald-900/20 border border-emerald-500/30 rounded-xl p-5 glow-emerald">
-        <p class="text-emerald-400 text-xs font-bold uppercase tracking-widest mb-2">Section V — Part II</p>
-        <p class="text-white text-2xl font-black mb-1">10 / 10</p>
-        <p class="text-emerald-200 font-semibold mb-1">Listening II</p>
-        <p class="text-slate-400 text-sm">All 5 questions correct. Excellent auditory comprehension.</p>
-      </div>
+    <div class="grid sm:grid-cols-3 gap-4 mb-10" id="stats-container">
+      <!-- Injected via JS -->
     </div>
-    <div class="mt-4 bg-emerald-900/10 border border-emerald-500/20 rounded-xl p-4">
-      <p class="text-emerald-300 font-semibold mb-1">What this tells you</p>
-      <p class="text-slate-400 text-sm leading-relaxed">
-        A perfect 40/40 across vocabulary and listening means your core English receptive skills are already exam-level.
-        You're not guessing on word meanings or mishearing spoken English — these are genuine, stable strengths to build on.
-        The score drop is almost entirely explained by specific grammar rules, not overall English ability.
-      </p>
-    </div>
-  </section>
 
-  <!-- ── POWER PATTERNS ── -->
-  <section class="mb-12">
-    <h2 class="text-xl font-bold text-slate-200 mb-2 flex items-center gap-2">
-      <span class="w-1 h-5 rounded-full bg-rose-500 inline-block"></span>
-      Error Patterns — Section III
-    </h2>
-    <p class="text-slate-400 text-sm mb-5">
-      Your 7 missed errors in Section III fall into <strong class="text-slate-200">6 distinct grammar patterns</strong>.
-      Master these 6 rules and that section jumps from 6/20 to near-perfect.
-    </p>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {errorPatterns.map((p) => {
-        const c = colorMap[p.color];
-        return (
-          <div class={`bg-slate-900 border ${c.border} rounded-xl p-5 card-lift`}>
-            <div class="flex items-start justify-between mb-3">
-              <span class={`badge ${c.badge}`}>{p.category}</span>
-              <span class={`text-xs font-bold ${c.badge.split(' ')[1]} bg-transparent`}>
-                {p.count} error{p.count > 1 ? 's' : ''}
-              </span>
-            </div>
-            <ul class="space-y-1 mb-3">
-              {p.errors.map((e) => (
-                <li class="font-mono text-sm text-slate-300 flex items-center gap-2">
-                  <span class={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${c.dot}`}></span>
-                  {e}
-                </li>
-              ))}
-            </ul>
-            <p class="text-slate-500 text-xs leading-relaxed border-t border-slate-800 pt-3">{p.rule}</p>
-          </div>
-        );
-      })}
-    </div>
-  </section>
-
-  <!-- ── STUDY ROADMAP ── -->
-  <section class="mb-12">
-    <h2 class="text-xl font-bold text-slate-200 mb-5 flex items-center gap-2">
-      <span class="w-1 h-5 rounded-full bg-sky-500 inline-block"></span>
-      Study Roadmap
-    </h2>
-    <div class="space-y-3">
-      <div class="flex gap-4 bg-slate-900 border border-rose-500/40 rounded-xl p-5">
-        <div class="flex-shrink-0 w-8 h-8 bg-rose-500 rounded-full flex items-center justify-center text-white font-bold text-sm">1</div>
-        <div>
-          <p class="text-rose-300 font-bold text-sm uppercase tracking-widest mb-0.5">Priority · Grammar Error Detection</p>
-          <p class="text-slate-200 font-semibold">Section III — 6 grammar rules to internalize</p>
-          <p class="text-slate-400 text-sm mt-1">
-            Verb forms, prepositions in relative clauses, such/so, noun forms, agreement, noun number.
-            Fixing these 6 patterns covers all 7 of your missed errors.
-          </p>
-          <a href={`${base}mistakes#grammar-rules`} class="inline-block mt-3 text-rose-400 hover:text-rose-300 text-sm font-semibold transition-colors">
-            Study the rules →
-          </a>
-        </div>
+    <section>
+      <h2 class="text-xl font-bold text-slate-200 mb-5 flex items-center gap-2">
+        <span class="w-1 h-5 rounded-full bg-violet-500 inline-block"></span>
+        Recent Results
+      </h2>
+      <div id="recent-results" class="space-y-4">
+        <!-- Injected via JS -->
       </div>
-      <div class="flex gap-4 bg-slate-900 border border-amber-500/40 rounded-xl p-5">
-        <div class="flex-shrink-0 w-8 h-8 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-sm">2</div>
-        <div>
-          <p class="text-amber-300 font-bold text-sm uppercase tracking-widest mb-0.5">Important · Grammar in Context</p>
-          <p class="text-slate-200 font-semibold">Section II — 5 wrong (Q2, Q6, Q7, Q9, Q10)</p>
-          <p class="text-slate-400 text-sm mt-1">
-            Grammar patterns applied within longer sentences. Reviewing Section III rules will also directly help here.
-          </p>
-          <a href={`${base}mistakes#section-ii`} class="inline-block mt-3 text-amber-400 hover:text-amber-300 text-sm font-semibold transition-colors">
-            See wrong answers →
-          </a>
-        </div>
-      </div>
-      <div class="flex gap-4 bg-slate-900 border border-amber-500/40 rounded-xl p-5">
-        <div class="flex-shrink-0 w-8 h-8 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-sm">3</div>
-        <div>
-          <p class="text-amber-300 font-bold text-sm uppercase tracking-widest mb-0.5">Important · Reading Comprehension</p>
-          <p class="text-slate-200 font-semibold">Section IV — 4 wrong (Q1, Q2, Q6, Q9)</p>
-          <p class="text-slate-400 text-sm mt-1">
-            Reading inference and detail questions. Practice skimming for main ideas and scanning for specific information.
-          </p>
-          <a href={`${base}mistakes#section-iv`} class="inline-block mt-3 text-amber-400 hover:text-amber-300 text-sm font-semibold transition-colors">
-            See wrong answers →
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── CTA ── -->
-  <section>
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-8 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-      <div>
-        <h3 class="text-slate-100 font-bold text-lg mb-1">Ready to review your mistakes?</h3>
-        <p class="text-slate-400 text-sm">Grammar rules, error patterns, and targeted practice — all in one place.</p>
-      </div>
-      <a href={`${base}mistakes`}
-        class="flex-shrink-0 bg-rose-500 hover:bg-rose-600 text-white font-bold px-6 py-3 rounded-xl transition-colors text-sm">
-        Go to Mistakes Analysis →
-      </a>
-    </div>
-  </section>
-
+    </section>
+  </div>
 </Layout>
+
+<script is:inline>
+  document.addEventListener('DOMContentLoaded', () => {
+    const allStr = localStorage.getItem('mext_all_results');
+    const base = (window.__astro_base ?? '').replace(/\/$/, '');
+    if (!allStr || Object.keys(JSON.parse(allStr)).length === 0) {
+      document.getElementById('empty-dashboard').classList.remove('hidden');
+      return;
+    }
+
+    try {
+      const all = JSON.parse(allStr);
+      const exams = Object.values(all).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+      
+      document.getElementById('populated-dashboard').classList.remove('hidden');
+
+      // Calculate stats
+      const totalTaken = exams.length;
+      const scores = exams.filter(e => e.score !== undefined).map(e => e.score);
+      const avgScore = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : 0;
+      const bestScore = scores.length ? Math.max(...scores) : 0;
+
+      document.getElementById('stats-container').innerHTML = `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl px-6 py-5 text-center">
+          <p class="text-slate-500 text-xs uppercase tracking-widest mb-1">Exams Taken</p>
+          <p class="text-4xl font-black text-white">${totalTaken}</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl px-6 py-5 text-center">
+          <p class="text-slate-500 text-xs uppercase tracking-widest mb-1">Average Score</p>
+          <p class="text-4xl font-black ${avgScore >= 70 ? 'text-emerald-400' : avgScore >= 50 ? 'text-amber-400' : 'text-rose-400'}">${avgScore}%</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl px-6 py-5 text-center">
+          <p class="text-slate-500 text-xs uppercase tracking-widest mb-1">Best Score</p>
+          <p class="text-4xl font-black text-indigo-400">${bestScore}%</p>
+        </div>
+      `;
+
+      document.getElementById('recent-results').innerHTML = exams.map(exam => {
+        const color = exam.score >= 70 ? 'text-emerald-400 bg-emerald-500/10' : exam.score >= 50 ? 'text-amber-400 bg-amber-500/10' : 'text-rose-400 bg-rose-500/10';
+        return \`
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-3">
+                <p class="text-xl font-bold text-slate-100">\${exam.year}</p>
+                <p class="text-slate-400 text-sm">\${exam.studentType}</p>
+              </div>
+              <p class="text-slate-500 text-xs mt-1">Taken on \${new Date(exam.date).toLocaleDateString()}</p>
+            </div>
+            <div class="flex items-center gap-4 shrink-0">
+              <span class="px-3 py-1 rounded-full font-bold \${color}">\${exam.score}%</span>
+              <a href="\${base}/review/\${exam.examId}" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition-colors">Review</a>
+            </div>
+          </div>
+        \`;
+      }).join('');
+    } catch (e) {
+      console.error('Failed to parse results', e);
+      document.getElementById('empty-dashboard').classList.remove('hidden');
+    }
+  });
+</script>
